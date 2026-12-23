@@ -1,0 +1,3586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sathikumar S — Generative AI Engineer | Netflix-Style Portfolio</title>
+  <meta name="description" content="Personal portfolio of Sathikumar S — Generative AI Engineer specializing in Python, LLMs, and RAG pipelines. Built as a single-file Netflix-style showcase." />
+  <meta name="theme-color" content="#141414" />
+
+  <!-- Fonts: Bebas Neue (cinematic display headings) + Inter (clean UI body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & RESET
+       Customize brand colors or fonts here.
+       ========================================================================= */
+    :root {
+      --bg: #141414;
+      --bg-deep: #0b0b0b;
+      --surface: #181818;
+      --surface-elevated: #222222;
+      --surface-hover: #2a2a2a;
+      --red: #e50914;
+      --red-hover: #f40612;
+      --text: #ffffff;
+      --text-secondary: #b3b3b3;
+      --text-muted: #808080;
+      --match-green: #46d369;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.25);
+      --radius: 6px;
+      --radius-lg: 10px;
+      --nav-height: 68px;
+      --font-display: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --side-pad: clamp(18px, 4vw, 56px);
+      --shadow-card: 0 22px 48px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    body.no-scroll {
+      overflow: hidden;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    button, a {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    /* Accessible keyboard focus states */
+    :focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100%;
+      left: 16px;
+      z-index: 9999;
+      background: var(--red);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 9px;
+      height: 9px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0e0e0e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+
+    /* =========================================================================
+       2. PROFILE SELECTION GATE ("WHO'S WATCHING?")
+       ========================================================================= */
+    .profile-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(229, 9, 20, 0.14) 0%, rgba(20, 20, 20, 0) 48%),
+        var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      transition: opacity 0.45s var(--ease-out), visibility 0.45s ease;
+    }
+
+    .profile-gate.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .gate-brand {
+      position: absolute;
+      top: 24px;
+      left: var(--side-pad);
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 2.8vw, 2.3rem);
+      letter-spacing: 2px;
+      color: var(--red);
+      text-shadow: 0 2px 18px rgba(229, 9, 20, 0.35);
+      user-select: none;
+    }
+
+    .gate-inner {
+      text-align: center;
+      max-width: 780px;
+      width: 100%;
+      animation: fadeUp 0.55s var(--ease-out) both;
+    }
+
+    .gate-title {
+      font-size: clamp(2rem, 5vw, 3.3rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .gate-subtitle {
+      color: var(--text-secondary);
+      font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+      margin-bottom: 36px;
+    }
+
+    .profile-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: clamp(20px, 4vw, 42px);
+      margin-bottom: 38px;
+    }
+
+    .profile-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: clamp(120px, 19vw, 162px);
+      transition: transform 0.25s var(--ease-out);
+    }
+
+    .profile-avatar {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      border: 3px solid transparent;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      transition: border-color 0.22s ease, transform 0.28s var(--ease-out), box-shadow 0.28s ease;
+    }
+
+    .profile-avatar svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .profile-card:hover .profile-avatar,
+    .profile-card:focus-visible .profile-avatar {
+      border-color: #ffffff;
+      transform: scale(1.06);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.15);
+    }
+
+    .profile-name {
+      margin-top: 14px;
+      font-size: clamp(1rem, 1.6vw, 1.18rem);
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.2s ease;
+    }
+
+    .profile-desc {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .profile-card:hover .profile-name,
+    .profile-card:focus-visible .profile-name {
+      color: #ffffff;
+    }
+
+    .gate-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       3. TOP NAVBAR
+       ========================================================================= */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--side-pad);
+      background: linear-gradient(180deg, rgba(10, 10, 10, 0.86) 0%, rgba(10, 10, 10, 0) 100%);
+      transition: background-color 0.32s ease, box-shadow 0.32s ease, backdrop-filter 0.32s ease;
+    }
+
+    .navbar.is-scrolled {
+      background-color: rgba(11, 11, 11, 0.96);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: clamp(18px, 3vw, 40px);
+    }
+
+    .brand-logo {
+      font-family: var(--font-display);
+      font-size: clamp(1.55rem, 2.4vw, 2.05rem);
+      letter-spacing: 2px;
+      color: var(--red);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      line-height: 1;
+      text-shadow: 0 2px 14px rgba(229, 9, 20, 0.32);
+      white-space: nowrap;
+    }
+
+    .brand-logo span {
+      color: #fff;
+      font-size: 0.68em;
+      letter-spacing: 1px;
+      opacity: 0.92;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2vw, 26px);
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #e5e5e5;
+      position: relative;
+      padding: 6px 0;
+      transition: color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.is-active {
+      color: #ffffff;
+    }
+
+    .nav-links a.is-active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--red);
+      border-radius: 2px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .profile-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .profile-switcher:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .profile-switcher-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .profile-switcher-avatar svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .profile-switcher-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 38px;
+      height: 38px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: var(--nav-height);
+      left: 0;
+      right: 0;
+      background: rgba(14, 14, 14, 0.98);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px var(--side-pad) 24px;
+      z-index: 190;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mobile-drawer.is-open {
+      display: flex;
+      animation: slideDown 0.22s var(--ease-out) both;
+    }
+
+    .mobile-drawer a {
+      padding: 12px 6px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #e5e5e5;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .mobile-drawer a:last-child {
+      border-bottom: none;
+    }
+
+    /* =========================================================================
+       4. HERO BILLBOARD
+       ========================================================================= */
+    .hero {
+      position: relative;
+      min-height: min(88vh, 840px);
+      display: flex;
+      align-items: flex-end;
+      padding: calc(var(--nav-height) + 40px) var(--side-pad) clamp(86px, 11vw, 130px);
+      overflow: hidden;
+      background-color: #0b0b0b;
+    }
+
+    .hero-media {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    /* Procedural cinema backdrop; swap with <img> or <video> when ready (see comment in HTML) */
+    .hero-backdrop-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transform: scale(1.03);
+      animation: slowDrift 22s ease-in-out infinite alternate;
+      filter: saturate(1.1) contrast(1.06);
+    }
+
+    .hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.6;
+    }
+
+    .hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    /* Signature Netflix vignettes for crisp text legibility */
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(14, 14, 14, 0.94) 0%, rgba(14, 14, 14, 0.72) 42%, rgba(14, 14, 14, 0.18) 76%, rgba(14, 14, 14, 0.45) 100%),
+        linear-gradient(0deg, var(--bg) 0%, rgba(20, 20, 20, 0.78) 14%, rgba(20, 20, 20, 0.15) 45%, rgba(11, 11, 11, 0.52) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      animation: fadeUp 0.65s var(--ease-out) both;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #e5e5e5;
+    }
+
+    .hero-monogram {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 28px;
+      background: var(--red);
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      letter-spacing: 0;
+      border-radius: 3px;
+      line-height: 1;
+      box-shadow: 0 4px 14px rgba(229, 9, 20, 0.5);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3.4rem, 9.2vw, 6.8rem);
+      line-height: 0.92;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 0 6px 32px rgba(0, 0, 0, 0.72);
+      margin-bottom: 16px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e5e5e5;
+    }
+
+    .meta-match {
+      color: var(--match-green);
+      font-weight: 700;
+    }
+
+    .meta-pill {
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 3px;
+      padding: 1px 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f0f0f0;
+    }
+
+    .meta-pill.red {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .hero-pitch {
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      line-height: 1.52;
+      color: #f2f2f2;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+      margin-bottom: 28px;
+      max-width: 60ch;
+      transition: opacity 0.25s ease;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 26px;
+      border-radius: 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: transform 0.18s var(--ease-out), background-color 0.2s ease, opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-white {
+      background: #ffffff;
+      color: #141414;
+    }
+
+    .btn-white:hover {
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .btn-grey {
+      background: rgba(109, 109, 110, 0.72);
+      color: #ffffff;
+      backdrop-filter: blur(6px);
+    }
+
+    .btn-grey:hover {
+      background: rgba(109, 109, 110, 0.48);
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-red:hover {
+      background: var(--red-hover);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: #ffffff;
+    }
+
+    .hero-badge-right {
+      position: absolute;
+      right: 0;
+      bottom: clamp(92px, 12vw, 140px);
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-maturity {
+      background: rgba(28, 28, 28, 0.78);
+      border-left: 3px solid var(--red);
+      padding: 7px 26px 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #e5e5e5;
+      backdrop-filter: blur(6px);
+    }
+
+    /* =========================================================================
+       5. CONTENT ROWS & CAROUSELS
+       ========================================================================= */
+    .catalog {
+      position: relative;
+      z-index: 10;
+      margin-top: -64px;
+      padding-bottom: 40px;
+    }
+
+    .row-section {
+      position: relative;
+      margin-bottom: clamp(14px, 2vw, 24px);
+      scroll-margin-top: calc(var(--nav-height) + 18px);
+      z-index: 1;
+    }
+
+    .row-section:hover,
+    .row-section:focus-within {
+      z-index: 25;
+    }
+
+    .row-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 var(--side-pad);
+      margin-bottom: -24px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .row-title {
+      font-size: clamp(1.18rem, 2.2vw, 1.55rem);
+      font-weight: 700;
+      color: #f2f2f2;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .row-title .row-accent {
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      background: var(--red);
+    }
+
+    .row-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .carousel-shell {
+      position: relative;
+    }
+
+    /* Extra vertical padding prevents scaled hover cards from clipping inside overflow-x */
+    .row-track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      overflow-y: visible;
+      scroll-snap-type: x proximity;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 40px var(--side-pad) 66px;
+    }
+
+    .row-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .carousel-arrow {
+      position: absolute;
+      top: 40px;
+      bottom: 66px;
+      width: clamp(36px, 3.8vw, 54px);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(14, 14, 14, 0.68);
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .carousel-arrow.prev {
+      left: 0;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .carousel-arrow.next {
+      right: 0;
+      border-radius: 6px 0 0 6px;
+    }
+
+    .carousel-shell:hover .carousel-arrow:not(.is-disabled),
+    .carousel-shell:focus-within .carousel-arrow:not(.is-disabled) {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .carousel-arrow:hover {
+      background: rgba(14, 14, 14, 0.92);
+    }
+
+    .carousel-arrow:hover svg {
+      transform: scale(1.22);
+    }
+
+    .carousel-arrow svg {
+      transition: transform 0.2s ease;
+    }
+
+    .carousel-arrow.is-disabled {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* =========================================================================
+       6. STANDARD & HOVER-PREVIEW CARDS
+       ========================================================================= */
+    .card {
+      position: relative;
+      flex: 0 0 clamp(245px, 24vw, 310px);
+      scroll-snap-align: start;
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out), z-index 0s;
+      z-index: 1;
+      text-align: left;
+      overflow: visible;
+    }
+
+    .card-inner {
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: border-color 0.25s ease;
+    }
+
+    .card-media {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #1d1d1d;
+      overflow: hidden;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s var(--ease-out);
+    }
+
+    .card-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0) 42%, rgba(20, 20, 20, 0.9) 100%);
+      pointer-events: none;
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      z-index: 2;
+      padding: 3px 8px;
+      border-radius: 3px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      background: rgba(14, 14, 14, 0.84);
+      color: #f0f0f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(4px);
+    }
+
+    .card-badge.live {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    .card-badge.placeholder {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.72);
+      color: #fcd34d;
+    }
+
+    .card-caption {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 10px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.22;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .card-kicker {
+      font-size: 0.74rem;
+      color: #d4d4d4;
+      margin-top: 2px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Hover preview panel (revealed on hover/focus on desktop) */
+    .card-preview {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% - 2px);
+      background: var(--surface-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      padding: 12px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+      transition: opacity 0.24s ease, transform 0.28s var(--ease-out), visibility 0.24s;
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.78);
+      z-index: 5;
+    }
+
+    .preview-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .tag-chip {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e0e0e0;
+    }
+
+    .tag-chip.accent {
+      color: var(--match-green);
+      background: rgba(70, 211, 105, 0.12);
+    }
+
+    .preview-desc {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.42;
+      margin-bottom: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .preview-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 4px;
+      background: #ffffff;
+      color: #141414;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: background-color 0.2s ease;
+    }
+
+    .preview-cta:hover {
+      background: #e2e2e2;
+    }
+
+    /* Progress bar for "Continue Watching" */
+    .card-progress {
+      padding: 8px 12px 10px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--red);
+      border-radius: 99px;
+    }
+
+    .progress-label {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Desktop hover / focus-visible popout */
+    @media (hover: hover) and (pointer: fine) {
+      .card:hover,
+      .card:focus-visible {
+        transform: scale(1.13) translateY(-10px);
+        z-index: 30;
+        box-shadow: var(--shadow-card);
+      }
+
+      .card:hover .card-inner,
+      .card:focus-visible .card-inner {
+        border-color: rgba(255, 255, 255, 0.22);
+        border-radius: var(--radius) var(--radius) 0 0;
+      }
+
+      .card:hover .card-media img,
+      .card:focus-visible .card-media img {
+        transform: scale(1.06);
+      }
+
+      .card:hover .card-preview,
+      .card:focus-visible .card-preview {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+    }
+
+    /* Mobile / Touch: keep concise summary line visible below card instead of hover */
+    .card-mobile-meta {
+      display: none;
+      padding: 9px 11px 11px;
+      background: var(--surface);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    @media (hover: none) {
+      .card-mobile-meta {
+        display: block;
+      }
+      .card-preview {
+        display: none;
+      }
+    }
+
+    /* =========================================================================
+       7. TOP 10 SKILLS ROW (Iconic Outlined Numbers)
+       ========================================================================= */
+    .top10-card {
+      position: relative;
+      flex: 0 0 clamp(220px, 21vw, 275px);
+      display: flex;
+      align-items: flex-end;
+      scroll-snap-align: start;
+      cursor: pointer;
+      transition: transform 0.28s var(--ease-out);
+      z-index: 1;
+    }
+
+    .top10-rank {
+      width: 44%;
+      flex-shrink: 0;
+      margin-right: -14%;
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      user-select: none;
+      line-height: 0.85;
+    }
+
+    .top10-rank svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .top10-poster {
+      position: relative;
+      z-index: 2;
+      width: 68%;
+      aspect-ratio: 3 / 4;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: -8px 10px 26px rgba(0, 0, 0, 0.62);
+      transition: border-color 0.22s ease, box-shadow 0.25s ease;
+    }
+
+    .top10-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .top10-poster::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(12, 12, 12, 0.94) 100%);
+      pointer-events: none;
+    }
+
+    .top10-info {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 3;
+    }
+
+    .top10-label {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 2px;
+    }
+
+    .top10-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.18;
+    }
+
+    .top10-cat {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .top10-card:hover,
+      .top10-card:focus-visible {
+        transform: scale(1.09) translateY(-8px);
+        z-index: 30;
+      }
+
+      .top10-card:hover .top10-poster,
+      .top10-card:focus-visible .top10-poster {
+        border-color: rgba(255, 255, 255, 0.55);
+        box-shadow: -8px 18px 36px rgba(0, 0, 0, 0.85);
+      }
+    }
+
+    /* =========================================================================
+       8. CRITICS' REVIEWS (TESTIMONIALS ROW)
+       ========================================================================= */
+    .review-card {
+      flex: 0 0 clamp(275px, 28vw, 355px);
+      scroll-snap-align: start;
+      background: linear-gradient(160deg, #1f1f1f 0%, #161616 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.28s var(--ease-out), border-color 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .review-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(229, 9, 20, 0.5);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.65);
+      z-index: 10;
+    }
+
+    .review-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stars {
+      color: #f5c518;
+      font-size: 0.95rem;
+      letter-spacing: 2px;
+    }
+
+    .review-badge {
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 3px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+    }
+
+    .review-quote {
+      font-size: 0.92rem;
+      color: #eaeaea;
+      line-height: 1.56;
+      font-style: italic;
+    }
+
+    .review-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .review-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(229, 9, 20, 0.18);
+      border: 1px solid rgba(229, 9, 20, 0.45);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .review-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .review-role {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       9. DETAIL MODAL & SHOWREEL MODAL
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: clamp(18px, 4vw, 48px) 14px;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-dialog {
+      position: relative;
+      width: 100%;
+      max-width: 880px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      transform: translateY(24px) scale(0.96);
+      transition: transform 0.32s var(--ease-out);
+      margin: auto 0;
+    }
+
+    .modal-backdrop.is-open .modal-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 15;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(20, 20, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: var(--red);
+      border-color: var(--red);
+      transform: scale(1.06);
+    }
+
+    .modal-hero {
+      position: relative;
+      aspect-ratio: 16 / 8.2;
+      min-height: 230px;
+      background: #0d0d0d;
+      overflow: hidden;
+    }
+
+    .modal-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .modal-hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(24, 24, 24, 0.08) 0%, rgba(24, 24, 24, 0.45) 55%, var(--surface) 100%);
+    }
+
+    .modal-hero-content {
+      position: absolute;
+      left: clamp(20px, 4vw, 40px);
+      right: clamp(20px, 4vw, 40px);
+      bottom: 22px;
+      z-index: 3;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 0.96;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .modal-body {
+      padding: 6px clamp(20px, 4vw, 40px) 34px;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 28px;
+      margin-bottom: 26px;
+    }
+
+    .modal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .modal-desc {
+      color: #e6e6e6;
+      font-size: 0.96rem;
+      line-height: 1.62;
+      margin-bottom: 18px;
+    }
+
+    .modal-subheading {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .modal-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 0.9rem;
+      color: #d8d8d8;
+      line-height: 1.5;
+    }
+
+    .modal-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .modal-side-item {
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .modal-side-label {
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-right: 6px;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tech-chip {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f0f0f0;
+    }
+
+    .screenshots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .screenshot-slot {
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #111;
+    }
+
+    .screenshot-slot img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .screenshot-caption {
+      padding: 7px 10px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      background: #1c1c1c;
+    }
+
+    /* Showreel Interactive Player inside Modal */
+    .reel-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #080808;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reel-slide-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.35;
+      transition: transform 6s linear, opacity 0.4s ease;
+    }
+
+    .reel-overlay {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      text-align: center;
+      padding: 24px 32px;
+      animation: fadeUp 0.4s var(--ease-out) both;
+    }
+
+    .reel-chapter-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: var(--red);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .reel-heading {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      letter-spacing: 1.5px;
+      line-height: 0.98;
+      margin-bottom: 12px;
+    }
+
+    .reel-text {
+      color: #e5e5e5;
+      font-size: clamp(0.92rem, 1.8vw, 1.08rem);
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .reel-controls {
+      background: #111;
+      padding: 14px clamp(16px, 3vw, 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .reel-progress {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .reel-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--red);
+      transition: width 0.2s linear;
+    }
+
+    .reel-bar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .reel-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .reel-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       10. CONTACT / NETFLIX-STYLE FOOTER
+       ========================================================================= */
+    .footer-cta-wrap {
+      padding: 20px var(--side-pad) 44px;
+      scroll-margin-top: var(--nav-height);
+    }
+
+    .footer-cta-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: clamp(28px, 5vw, 52px);
+      background:
+        radial-gradient(circle at 85% 20%, rgba(229, 9, 20, 0.24) 0%, rgba(20, 20, 20, 0) 52%),
+        linear-gradient(135deg, #1d1d1d 0%, #111111 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      overflow: hidden;
+    }
+
+    .cta-eyebrow {
+      color: var(--red);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .cta-heading {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4.6vw, 3.2rem);
+      letter-spacing: 1px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .cta-sub {
+      color: var(--text-secondary);
+      max-width: 54ch;
+      font-size: 0.96rem;
+    }
+
+    .cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .site-footer {
+      background: var(--bg-deep);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 46px var(--side-pad) 54px;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+    }
+
+    .footer-call {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .footer-call a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      color: #fff;
+    }
+
+    .footer-links {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 14px 24px;
+      list-style: none;
+      margin-bottom: 28px;
+    }
+
+    .footer-links a,
+    .footer-links button {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: left;
+      transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover,
+    .footer-links button:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.78rem;
+    }
+
+    .footer-brand {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      letter-spacing: 2px;
+      color: var(--red);
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 600;
+      background: #222;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-left: 4px solid var(--red);
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+      transition: opacity 0.24s ease, transform 0.24s var(--ease-out);
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================================
+       11. ANIMATIONS & RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slowDrift {
+      from {
+        transform: scale(1.02) translate3d(0, 0, 0);
+      }
+      to {
+        transform: scale(1.08) translate3d(-1.5%, -1%, 0);
+      }
+    }
+
+    @media (max-width: 960px) {
+      .nav-links {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .hero-badge-right {
+        display: none;
+      }
+      .modal-grid {
+        grid-template-columns: 1fr;
+      }
+      .footer-links {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .profile-switcher-label {
+        display: none;
+      }
+      .profile-switcher {
+        padding: 3px;
+      }
+      .hero {
+        min-height: 78vh;
+        padding-bottom: 92px;
+      }
+      .row-track {
+        padding-top: 32px;
+        padding-bottom: 40px;
+      }
+      .carousel-arrow {
+        display: none;
+      }
+      .row-header {
+        margin-bottom: -18px;
+      }
+      .row-sub {
+        display: none;
+      }
+      .catalog {
+        margin-top: -42px;
+      }
+      .card {
+        flex: 0 0 74vw;
+      }
+      .top10-card {
+        flex: 0 0 64vw;
+      }
+      .review-card {
+        flex: 0 0 82vw;
+      }
+      .footer-links {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to portfolio content</a>
+
+  <!-- =========================================================================
+       PROFILE GATE ("WHO'S WATCHING?")
+       ========================================================================= -->
+  <section id="profileGate" class="profile-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-brand" aria-hidden="true">SATHIKUMAR</div>
+    <div class="gate-inner">
+      <h1 id="gateTitle" class="gate-title">Who's watching?</h1>
+      <p class="gate-subtitle">Choose your viewer profile to personalize Sathikumar S's Generative AI portfolio.</p>
+      <div id="profileGrid" class="profile-grid"></div>
+      <div class="gate-hint">Select a profile to enter</div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TOP NAVBAR
+       ========================================================================= -->
+  <header id="navbar" class="navbar">
+    <div class="nav-left">
+      <a href="#home" class="brand-logo" aria-label="Sathikumar S Home">
+        SATHIKUMAR<span>.AI</span>
+      </a>
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#home" class="is-active">Home</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="nav-right">
+      <button id="switchProfileBtn" class="profile-switcher" type="button" aria-label="Switch viewer profile">
+        <span id="navProfileAvatar" class="profile-switcher-avatar" aria-hidden="true"></span>
+        <span id="navProfileLabel" class="profile-switcher-label">Recruiter</span>
+      </button>
+      <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileDrawer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <nav id="mobileDrawer" class="mobile-drawer" aria-label="Mobile Navigation">
+    <a href="#home">Home</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <!-- =========================================================================
+       MAIN CONTENT
+       ========================================================================= -->
+  <main id="main-content">
+    <!-- HERO BILLBOARD -->
+    <section id="home" class="hero" aria-label="Featured Introduction">
+      <div class="hero-media" aria-hidden="true">
+        <!--
+          CUSTOMIZE HERO BACKGROUND:
+          To use a looping showreel video, uncomment the <video> tag below and set your MP4 URL.
+          <video class="hero-video" autoplay muted loop playsinline poster="hero-poster.jpg">
+            <source src="showreel.mp4" type="video/mp4" />
+          </video>
+        -->
+        <img id="heroBackdrop" class="hero-backdrop-img" src="" alt="" />
+        <canvas id="heroCanvas" class="hero-canvas"></canvas>
+      </div>
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <span class="hero-monogram" aria-hidden="true">S</span>
+          <span id="heroEyebrow">ORIGINAL SERIES • GENERATIVE AI ENGINEER</span>
+        </div>
+
+        <h2 class="hero-title">SATHIKUMAR S</h2>
+
+        <div class="hero-meta">
+          <span id="heroMatch" class="meta-match">98% Match</span>
+          <span>2024 – 2028</span>
+          <span class="meta-pill red">Python • LLM • RAG</span>
+          <span class="meta-pill">B.E. AI &amp; ML</span>
+          <span class="meta-pill">CGPA 8.20</span>
+        </div>
+
+        <p id="heroPitch" class="hero-pitch">
+          CSE (AI &amp; ML) student building LLM-powered apps and Retrieval-Augmented Generation (RAG) systems with Python, embeddings, vector search, and prompt engineering.
+        </p>
+
+        <div class="hero-actions">
+          <button id="playShowreelBtn" class="btn btn-white" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="5,3 20,12 5,21"></polygon>
+            </svg>
+            <span id="heroPrimaryLabel">Play Showreel</span>
+          </button>
+          <button id="heroMoreInfoBtn" class="btn btn-grey" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            More Info
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-badge-right" aria-hidden="true">
+        <div id="heroRightTag" class="hero-maturity">OPEN FOR GENAI ROLES</div>
+      </div>
+    </section>
+
+    <!-- CATALOG ROWS -->
+    <div class="catalog">
+      <!-- 1. Trending Now -->
+      <section id="projects" class="row-section" aria-labelledby="rowTrendingTitle">
+        <div class="row-header">
+          <h2 id="rowTrendingTitle" class="row-title"><span class="row-accent" aria-hidden="true"></span>Trending Now</h2>
+          <span class="row-sub">6 featured builds &amp; placeholders</span>
+        </div>
+        <div class="carousel-shell" data-carousel="trending">
+          <button class="carousel-arrow prev is-disabled" type="button" aria-label="Scroll Trending Now left">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <div id="trendingTrack" class="row-track" role="list"></div>
+          <button class="carousel-arrow next" type="button" aria-label="Scroll Trending Now right">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. Continue Watching -->
+      <section id="ongoing" class="row-section" aria-labelledby="rowContinueTitle">
+        <div class="row-header">
+          <h2 id="rowContinueTitle" class="row-title"><span class="row-accent" aria-hidden="true"></span>Continue Watching</h2>
+          <span class="row-sub">Ongoing internships, studies &amp; active tracks</span>
+        </div>
+        <div class="carousel-shell" data-carousel="continue">
+          <button class="carousel-arrow prev is-disabled" type="button" aria-label="Scroll Continue Watching left">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <div id="continueTrack" class="row-track" role="list"></div>
+          <button class="carousel-arrow next" type="button" aria-label="Scroll Continue Watching right">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Top 10 Skills -->
+      <section id="skills" class="row-section" aria-labelledby="rowSkillsTitle">
+        <div class="row-header">
+          <h2 id="rowSkillsTitle" class="row-title"><span class="row-accent" aria-hidden="true"></span>Top 10 Skills</h2>
+          <span class="row-sub">Core technical stack from resume</span>
+        </div>
+        <div class="carousel-shell" data-carousel="skills">
+          <button class="carousel-arrow prev is-disabled" type="button" aria-label="Scroll Top 10 Skills left">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <div id="skillsTrack" class="row-track" role="list"></div>
+          <button class="carousel-arrow next" type="button" aria-label="Scroll Top 10 Skills right">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. Client Wins & Experience -->
+      <section id="experience" class="row-section" aria-labelledby="rowWinsTitle">
+        <div class="row-header">
+          <h2 id="rowWinsTitle" class="row-title"><span class="row-accent" aria-hidden="true"></span>Client Wins &amp; Experience</h2>
+          <span class="row-sub">Internships, live launches &amp; hackathon impact</span>
+        </div>
+        <div class="carousel-shell" data-carousel="wins">
+          <button class="carousel-arrow prev is-disabled" type="button" aria-label="Scroll Client Wins left">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <div id="winsTrack" class="row-track" role="list"></div>
+          <button class="carousel-arrow next" type="button" aria-label="Scroll Client Wins right">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 5. Behind The Scenes -->
+      <section id="story" class="row-section" aria-labelledby="rowBtsTitle">
+        <div class="row-header">
+          <h2 id="rowBtsTitle" class="row-title"><span class="row-accent" aria-hidden="true"></span>Behind The Scenes</h2>
+          <span class="row-sub">Story, education, certifications &amp; tools</span>
+        </div>
+        <div class="carousel-shell" data-carousel="bts">
+          <button class="carousel-arrow prev is-disabled" type="button" aria-label="Scroll Behind The Scenes left">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <div id="btsTrack" class="row-track" role="list"></div>
+          <button class="carousel-arrow next" type="button" aria-label="Scroll Behind The Scenes right">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 6. Critics' Reviews (Testimonials) -->
+      <section id="reviews" class="row-section" aria-labelledby="rowReviewsTitle">
+        <div class="row-header">
+          <h2 id="rowReviewsTitle" class="row-title"><span class="row-accent" aria-hidden="true"></span>Critics' Reviews</h2>
+          <span class="row-sub">Placeholder quotes — replace with real testimonials</span>
+        </div>
+        <div class="carousel-shell" data-carousel="reviews">
+          <button class="carousel-arrow prev is-disabled" type="button" aria-label="Scroll Critics' Reviews left">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <div id="reviewsTrack" class="row-track" role="list"></div>
+          <button class="carousel-arrow next" type="button" aria-label="Scroll Critics' Reviews right">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- CALL TO ACTION BANNER -->
+    <section id="contact" class="footer-cta-wrap" aria-labelledby="ctaHeading">
+      <div class="footer-cta-card">
+        <div>
+          <div class="cta-eyebrow">Season Finale • Now Booking</div>
+          <h2 id="ctaHeading" class="cta-heading">Ready to start a new season? Let's talk.</h2>
+          <p class="cta-sub">
+            Available for Generative AI internships, RAG/LLM engineering collaborations, and practical AI-powered product builds. Reach out via Email, WhatsApp, or LinkedIn.
+          </p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-red" href="mailto:sakthikumarthams@gmail.com">Email Me</a>
+          <a class="btn btn-white" href="https://wa.me/919629860921?text=Hi%20Sathikumar%2C%20I%20saw%20your%20portfolio%20and%20would%20love%20to%20connect!" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a class="btn btn-outline" href="https://linkedin.com/in/sakthi-kumar-s" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <button id="copyEmailBtn" class="btn btn-grey" type="button">Copy Email</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       NETFLIX-STYLE FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-call">
+        Questions or hiring inquiries? Call/WhatsApp <a href="tel:+919629860921">+91 9629860921</a> or email <a href="mailto:sakthikumarthams@gmail.com">sakthikumarthams@gmail.com</a>
+      </p>
+
+      <ul class="footer-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#projects">Trending Projects</a></li>
+        <li><a href="#skills">Top 10 Skills</a></li>
+        <li><a href="#experience">Internship Experience</a></li>
+
+        <li><a href="https://havox.in" target="_blank" rel="noopener noreferrer">HavoxAI (Live)</a></li>
+        <li><a href="https://github.com/Sathikumar14/zeni-health-ai" target="_blank" rel="noopener noreferrer">Zeni Health AI (GitHub)</a></li>
+        <li><a href="https://linkedin.com/in/sakthi-kumar-s" target="_blank" rel="noopener noreferrer">LinkedIn Profile</a></li>
+        <li><a href="https://github.com/Sathikumar14" target="_blank" rel="noopener noreferrer">GitHub Profile</a></li>
+
+        <li><a href="https://wa.me/919629860921" target="_blank" rel="noopener noreferrer">WhatsApp Direct</a></li>
+        <li><a href="#" id="instagramLink" data-placeholder="true">Instagram [Add Link]</a></li>
+        <li><button type="button" id="footerCertsBtn">Certifications Vault</button></li>
+        <li><button type="button" id="footerSwitchBtn">Switch Viewer Profile</button></li>
+      </ul>
+
+      <div class="footer-bottom">
+        <div>
+          <span class="footer-brand">SATHIKUMAR.AI</span>
+          <span style="margin-left: 12px;">B.E. CSE (AI &amp; ML) • Erode Sengunthar Engineering College • Tiruppur / Erode, TN</span>
+        </div>
+        <div>© <span id="year"></span> Sathikumar S • Built with HTML, CSS &amp; Vanilla JS</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       DETAIL MODAL
+       ========================================================================= -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Close modal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div id="modalBodyMount"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SHOWREEL MODAL
+       ========================================================================= -->
+  <div id="reelModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reelHeading" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <button id="reelCloseBtn" class="modal-close" type="button" aria-label="Close showreel">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <!--
+        CUSTOMIZE SHOWREEL VIDEO:
+        Replace .reel-stage below with an actual <video controls autoplay> or YouTube <iframe>
+        once you record your real portfolio demo reel.
+      -->
+      <div class="reel-stage" id="reelStage">
+        <div id="reelBg" class="reel-slide-bg"></div>
+        <div id="reelOverlay" class="reel-overlay">
+          <span id="reelChapterTag" class="reel-chapter-tag">CHAPTER 1 / 4</span>
+          <h3 id="reelHeading" class="reel-heading">SATHIKUMAR S</h3>
+          <p id="reelText" class="reel-text"></p>
+          <a id="reelAction" class="btn btn-white" href="#projects">Explore Projects</a>
+        </div>
+      </div>
+
+      <div class="reel-controls">
+        <div class="reel-progress" aria-label="Showreel progress">
+          <div id="reelProgressBar" class="reel-progress-bar"></div>
+        </div>
+        <div class="reel-bar-row">
+          <div class="reel-btn-group">
+            <button id="reelPrevBtn" class="btn btn-grey" style="padding: 7px 14px; font-size: 0.82rem;" type="button">Prev</button>
+            <button id="reelPlayPauseBtn" class="btn btn-white" style="padding: 7px 16px; font-size: 0.82rem;" type="button">Pause</button>
+            <button id="reelNextBtn" class="btn btn-grey" style="padding: 7px 14px; font-size: 0.82rem;" type="button">Next</button>
+          </div>
+          <span class="reel-note">Interactive highlight reel • Replace with MP4 in <code>#reelStage</code></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       PORTFOLIO DATA — CUSTOMIZE EVERYTHING IN THIS SINGLE OBJECT!
+       Items marked [PLACEHOLDER] should be replaced with your own projects,
+       screenshots, testimonials, and Instagram URL.
+       All real items are taken verbatim from Sathikumar S's resume.
+       ========================================================================= */
+    const CONTACT = {
+      name: 'Sathikumar S',
+      email: 'sakthikumarthams@gmail.com',
+      phone: '+91 9629860921',
+      whatsappUrl: 'https://wa.me/919629860921',
+      linkedinUrl: 'https://linkedin.com/in/sakthi-kumar-s',
+      githubUrl: 'https://github.com/Sathikumar14',
+      // [PLACEHOLDER] Replace with your Instagram profile URL:
+      instagramUrl: 'https://instagram.com/YOUR_INSTAGRAM_HANDLE',
+      instagramIsPlaceholder: true
+    };
+
+    const PROFILES = [
+      {
+        id: 'recruiter',
+        name: 'Recruiter',
+        desc: 'Hiring for GenAI & ML roles',
+        bg: '#e50914',
+        eye: '#ffffff',
+        accent: '#6a040f',
+        eyebrow: 'HIRING CUT • GENERATIVE AI ENGINEER',
+        match: '99% Role Fit',
+        rightTag: 'OPEN FOR GENAI ROLES',
+        primaryLabel: 'Play Showreel',
+        pitch: 'CSE (AI & ML) student with hands-on internship experience building LLM-powered apps and RAG pipelines. Seeking a Generative AI role to ship practical AI-powered solutions.'
+      },
+      {
+        id: 'client',
+        name: 'Client',
+        desc: 'Building an AI product or MVP',
+        bg: '#2563eb',
+        eye: '#ffffff',
+        accent: '#1e3a8a',
+        eyebrow: 'SOLUTION SHOWCASE • AI & FULL STACK',
+        match: '98% Ready to Ship',
+        rightTag: 'RAG & CHATBOT BUILDS',
+        primaryLabel: 'Play Demo Reel',
+        pitch: 'From uploaded PDF assistants like HavoxAI to ML health chatbots and full-stack web integration, I turn Generative AI ideas into clean, working products.'
+      },
+      {
+        id: 'collaborator',
+        name: 'Collaborator',
+        desc: 'Hackathons & open-source builds',
+        bg: '#059669',
+        eye: '#ffffff',
+        accent: '#064e3b',
+        eyebrow: 'BUILDERS CLUB • OPEN SOURCE & EVENTS',
+        match: '100% Builder Energy',
+        rightTag: '480+ HACKATHON REACH',
+        primaryLabel: 'Play Highlights',
+        pitch: 'Organizer behind Sinthan\'AI Hackathon (480+ participants) and Unbound Startup Ecosystem. Let\'s team up on LLMs, Ollama, LangChain, and full-stack AI experiments.'
+      }
+    ];
+
+    /* -------------------------------------------------------------------------
+       Procedural cinema artwork generator (returns crisp SVG data URIs)
+       No broken external images even offline! To use a real image on any item,
+       simply set `image: 'assets/your-image.jpg'` inside that item's object.
+       ------------------------------------------------------------------------- */
+    function makeArtwork({ title, subtitle = '', tag = '', c1 = '#1a1a1a', c2 = '#e50914', accent = '#ff4d4d', motif = 'neural', ratio = 'wide' }) {
+      const w = ratio === 'poster' ? 420 : 800;
+      const h = ratio === 'poster' ? 560 : 450;
+
+      const motifs = {
+        neural: `
+          <g stroke="${accent}" stroke-opacity="0.34" stroke-width="2" fill="none">
+            <path d="M80 120 L260 200 L480 110 L690 230" />
+            <path d="M120 340 L260 200 L500 320 L720 140" />
+            <path d="M260 200 L380 80 L610 180" />
+            <path d="M360 360 L500 320 L650 380" />
+          </g>
+          <g fill="${accent}">
+            <circle cx="80" cy="120" r="6" fill-opacity="0.7" />
+            <circle cx="260" cy="200" r="11" fill-opacity="0.9" />
+            <circle cx="480" cy="110" r="7" fill-opacity="0.75" />
+            <circle cx="690" cy="230" r="9" fill-opacity="0.8" />
+            <circle cx="500" cy="320" r="8" fill-opacity="0.75" />
+            <circle cx="120" cy="340" r="6" fill-opacity="0.6" />
+          </g>`,
+        docs: `
+          <g transform="translate(${w * 0.56}, ${h * 0.14}) rotate(8)">
+            <rect x="0" y="0" width="170" height="220" rx="14" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+            <rect x="24" y="34" width="110" height="10" rx="5" fill="${accent}" fill-opacity="0.85"/>
+            <rect x="24" y="60" width="122" height="8" rx="4" fill="rgba(255,255,255,0.28)"/>
+            <rect x="24" y="80" width="98" height="8" rx="4" fill="rgba(255,255,255,0.22)"/>
+            <rect x="24" y="100" width="116" height="8" rx="4" fill="rgba(255,255,255,0.18)"/>
+            <circle cx="128" cy="170" r="24" fill="${accent}" fill-opacity="0.28" stroke="${accent}" stroke-width="3"/>
+          </g>
+          <g transform="translate(${w * 0.44}, ${h * 0.2}) rotate(-6)">
+            <rect x="0" y="0" width="150" height="196" rx="14" fill="rgba(20,20,20,0.68)" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+            <rect x="22" y="32" width="84" height="9" rx="4" fill="#fff" fill-opacity="0.7"/>
+            <rect x="22" y="54" width="106" height="7" rx="3.5" fill="rgba(255,255,255,0.25)"/>
+            <rect x="22" y="72" width="92" height="7" rx="3.5" fill="rgba(255,255,255,0.2)"/>
+          </g>`,
+        health: `
+          <polyline points="0,${h * 0.56} ${w * 0.28},${h * 0.56} ${w * 0.36},${h * 0.56} ${w * 0.42},${h * 0.30} ${w * 0.48},${h * 0.72} ${w * 0.54},${h * 0.42} ${w * 0.60},${h * 0.56} ${w},${h * 0.56}"
+            fill="none" stroke="${accent}" stroke-width="5" stroke-opacity="0.68" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="${w * 0.76}" cy="${h * 0.28}" r="58" fill="${accent}" fill-opacity="0.14"/>
+          <path d="M${w * 0.76 - 14} ${h * 0.28} h28 M${w * 0.76} ${h * 0.28 - 14} v28" stroke="#fff" stroke-width="7" stroke-opacity="0.7" stroke-linecap="round"/>`,
+        grid: `
+          <g stroke="rgba(255,255,255,0.1)" stroke-width="1">
+            ${Array.from({ length: 12 }, (_, i) => `<line x1="${i * (w / 11)}" y1="0" x2="${i * (w / 11)}" y2="${h}"/>`).join('')}
+            ${Array.from({ length: 8 }, (_, i) => `<line x1="0" y1="${i * (h / 7)}" x2="${w}" y2="${i * (h / 7)}"/>`).join('')}
+          </g>
+          <rect x="${w * 0.62}" y="${h * 0.16}" width="${w * 0.26}" height="${h * 0.26}" rx="20" transform="rotate(14 ${w * 0.75} ${h * 0.29})" fill="${accent}" fill-opacity="0.22" stroke="${accent}" stroke-opacity="0.55" stroke-width="2"/>`,
+        waves: `
+          <path d="M0 ${h * 0.68} Q ${w * 0.25} ${h * 0.34}, ${w * 0.5} ${h * 0.56} T ${w} ${h * 0.32} L ${w} ${h} L 0 ${h} Z" fill="${accent}" fill-opacity="0.14"/>
+          <path d="M0 ${h * 0.78} Q ${w * 0.3} ${h * 0.48}, ${w * 0.62} ${h * 0.7} T ${w} ${h * 0.5} L ${w} ${h} L 0 ${h} Z" fill="${accent}" fill-opacity="0.2"/>`,
+        code: `
+          <g font-family="monospace" font-size="${ratio === 'poster' ? 22 : 26}" fill="${accent}" fill-opacity="0.28" font-weight="700">
+            <text x="${w * 0.52}" y="${h * 0.26}">const rag = async () =&gt; {</text>
+            <text x="${w * 0.55}" y="${h * 0.38}">  embed(chunks)</text>
+            <text x="${w * 0.55}" y="${h * 0.50}">  vector.search(q)</text>
+            <text x="${w * 0.55}" y="${h * 0.62}">  return llm(ctx)</text>
+            <text x="${w * 0.52}" y="${h * 0.74}">}</text>
+          </g>`,
+        trophy: `
+          <circle cx="${w * 0.72}" cy="${h * 0.42}" r="${Math.min(w, h) * 0.28}" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-opacity="0.45" stroke-width="3"/>
+          <circle cx="${w * 0.72}" cy="${h * 0.42}" r="${Math.min(w, h) * 0.17}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-dasharray="10 8"/>
+          <polygon points="${w * 0.72},${h * 0.28} ${w * 0.745},${h * 0.38} ${w * 0.84},${h * 0.38} ${w * 0.765},${h * 0.445} ${w * 0.79},${h * 0.54} ${w * 0.72},${h * 0.48} ${w * 0.65},${h * 0.54} ${w * 0.675},${h * 0.445} ${w * 0.60},${h * 0.38} ${w * 0.695},${h * 0.38}" fill="${accent}" fill-opacity="0.55"/>`
+      };
+
+      const escapedTitle = String(title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const escapedSub = String(subtitle || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const escapedTag = String(tag || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="100%" stop-color="${c2}"/>
+            </linearGradient>
+            <radialGradient id="glow" cx="76%" cy="28%" r="55%">
+              <stop offset="0%" stop-color="${accent}" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="${c1}" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="${w}" height="${h}" fill="url(#bg)"/>
+          <rect width="${w}" height="${h}" fill="url(#glow)"/>
+          ${motifs[motif] || motifs.neural}
+          <rect width="${w}" height="${h}" fill="rgba(0,0,0,0.22)"/>
+          ${escapedTag && ratio === 'wide' ? `<text x="36" y="48" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="800" fill="${accent}" letter-spacing="3">${escapedTag.toUpperCase()}</text>` : ''}
+          ${escapedTitle && ratio === 'wide' ? `<text x="36" y="${h - 140}" font-family="Impact,Arial Narrow,sans-serif" font-size="68" font-weight="900" fill="rgba(255,255,255,0.12)" letter-spacing="2">${escapedTitle.toUpperCase()}</text>` : ''}
+          ${escapedSub && ratio === 'wide' ? `<text x="36" y="${h - 102}" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="600" fill="rgba(255,255,255,0.16)">${escapedSub}</text>` : ''}
+        </svg>`;
+
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
+    }
+
+    function makeAvatarSvg(p) {
+      return `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="av-${p.id}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${p.bg}"/>
+              <stop offset="100%" stop-color="${p.accent}"/>
+            </linearGradient>
+          </defs>
+          <rect width="120" height="120" fill="url(#av-${p.id})"/>
+          <circle cx="38" cy="46" r="8" fill="${p.eye}"/>
+          <circle cx="82" cy="46" r="8" fill="${p.eye}"/>
+          <path d="M32 72 Q60 96 88 72" fill="none" stroke="${p.eye}" stroke-width="7" stroke-linecap="round"/>
+        </svg>`;
+    }
+
+    /* -------------------------------------------------------------------------
+       ALL PORTFOLIO CONTENT (Edit here to replace placeholders!)
+       ------------------------------------------------------------------------- */
+    const PORTFOLIO_DATA = {
+      heroBackdrop: makeArtwork({
+        title: 'GEN AI • RAG',
+        subtitle: 'PYTHON • LLM • VECTOR SEARCH',
+        c1: '#0c0c10',
+        c2: '#2d060a',
+        accent: '#e50914',
+        motif: 'neural'
+      }),
+
+      /* ROW 1: TRENDING NOW (6 Projects — 2 real from resume + 4 clearly marked placeholders) */
+      trending: [
+        {
+          id: 'havoxai',
+          title: 'HavoxAI',
+          kicker: 'RAG-Based Academic AI Assistant',
+          badge: 'LIVE',
+          badgeType: 'live',
+          timeline: 'Featured Project',
+          category: 'Generative AI / RAG',
+          match: 'Flagship Build',
+          tags: ['RAG', 'Embeddings', 'Vector Search', 'PDFs'],
+          shortDesc: 'Answers questions directly from uploaded textbooks and academic PDFs with context-aware RAG responses.',
+          description: 'An academic AI assistant built using Retrieval-Augmented Generation (RAG) so students can upload textbooks and academic PDFs and ask context-aware questions grounded directly in their study material.',
+          highlights: [
+            'Built end-to-end document processing pipeline for uploaded textbooks and academic PDFs.',
+            'Implemented embeddings, vector search retrieval, and context-aware response generation.',
+            'Deployed and accessible live at havox.in.'
+          ],
+          tools: ['Python', 'LLMs', 'RAG Pipelines', 'Embeddings', 'Vector Search', 'Prompt Engineering'],
+          role: 'Creator & Developer',
+          linkUrl: 'https://havox.in',
+          linkLabel: 'Visit Live Site (havox.in)',
+          // CUSTOMIZE: Replace `image` with 'assets/havoxai.png' for your real screenshot
+          image: makeArtwork({ title: 'HAVOX', subtitle: 'ACADEMIC RAG', tag: 'LIVE AT HAVOX.IN', c1: '#141418', c2: '#5c0910', accent: '#ff424d', motif: 'docs' }),
+          screenshots: [
+            { caption: '[PLACEHOLDER] Upload PDF Interface — Replace with screenshot', src: makeArtwork({ title: 'PDF INGEST', subtitle: 'CHUNK & EMBED', tag: 'SCREENSHOT 1', c1: '#12131c', c2: '#47080e', accent: '#ff4d58', motif: 'docs' }) },
+            { caption: '[PLACEHOLDER] Context-Aware Q&A — Replace with screenshot', src: makeArtwork({ title: 'RAG CHAT', subtitle: 'VECTOR RETRIEVAL', tag: 'SCREENSHOT 2', c1: '#11151d', c2: '#2d1230', accent: '#e50914', motif: 'neural' }) }
+          ]
+        },
+        {
+          id: 'zeni-health-ai',
+          title: 'Zeni Health AI',
+          kicker: 'AI Health Assistant Chatbot',
+          badge: 'GITHUB',
+          badgeType: 'live',
+          timeline: 'Open Source',
+          category: 'ML / NLP Chatbot',
+          match: 'Open Source',
+          tags: ['NLP', 'Machine Learning', 'Backend APIs'],
+          shortDesc: 'AI-powered health chatbot analyzing symptoms with a medical dataset and backend APIs for preliminary insights.',
+          description: 'An AI-powered health assistant chatbot combining Machine Learning and Natural Language Processing with a curated medical dataset and backend APIs to analyze symptoms and return preliminary health insights.',
+          highlights: [
+            'Developed an AI-powered health chatbot using Machine Learning and Natural Language Processing.',
+            'Integrated a medical dataset with backend APIs for symptom analysis.',
+            'Publicly available on GitHub at github.com/Sathikumar14/zeni-health-ai.'
+          ],
+          tools: ['Python', 'Machine Learning', 'NLP', 'Backend APIs', 'Medical Dataset'],
+          role: 'Creator & Developer',
+          linkUrl: 'https://github.com/Sathikumar14/zeni-health-ai',
+          linkLabel: 'View on GitHub',
+          image: makeArtwork({ title: 'ZENI AI', subtitle: 'HEALTH ASSISTANT', tag: 'GITHUB REPO', c1: '#071a1c', c2: '#0f4c4c', accent: '#2dd4bf', motif: 'health' }),
+          screenshots: [
+            { caption: '[PLACEHOLDER] Symptom Chat Flow — Replace with screenshot', src: makeArtwork({ title: 'SYMPTOM CHAT', subtitle: 'NLP ENGINE', tag: 'SCREENSHOT 1', c1: '#071c1e', c2: '#0e3c46', accent: '#2dd4bf', motif: 'health' }) },
+            { caption: '[PLACEHOLDER] Backend API Output — Replace with screenshot', src: makeArtwork({ title: 'API INSIGHTS', subtitle: 'MEDICAL DATASET', tag: 'SCREENSHOT 2', c1: '#0a1622', c2: '#153a4a', accent: '#38bdf8', motif: 'code' }) }
+          ]
+        },
+        {
+          id: 'placeholder-project-3',
+          title: 'Multi-Doc RAG Studio',
+          kicker: '[PLACEHOLDER] Replace with your Project #3',
+          badge: 'PLACEHOLDER',
+          badgeType: 'placeholder',
+          timeline: 'Swap With Real Date',
+          category: 'RAG / LangChain',
+          match: 'Template Slot',
+          tags: ['LangChain', 'PostgreSQL', 'Vector Search'],
+          shortDesc: '[PLACEHOLDER] Add a real LangChain / vector search project here — update inside PORTFOLIO_DATA.trending.',
+          description: '[PLACEHOLDER DESCRIPTION] Showcase another Generative AI project such as a multi-document search engine, citation-backed knowledge base, or semantic FAQ bot built with LangChain and PostgreSQL/Supabase.',
+          highlights: [
+            '[PLACEHOLDER] Replace with your real architecture decision or feature.',
+            '[PLACEHOLDER] Replace with a verified metric or outcome you measured.',
+            '[PLACEHOLDER] Link your GitHub repo or live deployment URL below.'
+          ],
+          tools: ['LangChain', 'Python', 'PostgreSQL', 'Supabase', 'Vector Search'],
+          role: '[PLACEHOLDER] Your Role',
+          linkUrl: '',
+          linkLabel: '',
+          image: makeArtwork({ title: 'RAG STUDIO', subtitle: 'PLACEHOLDER #3', tag: 'REPLACE THIS CARD', c1: '#151226', c2: '#422063', accent: '#c084fc', motif: 'neural' }),
+          screenshots: [
+            { caption: '[PLACEHOLDER] Add Screenshot 1', src: makeArtwork({ title: 'SCREENSHOT 1', subtitle: 'REPLACE IN CODE', tag: 'PLACEHOLDER', c1: '#18142a', c2: '#362052', accent: '#c084fc', motif: 'grid' }) }
+          ]
+        },
+        {
+          id: 'placeholder-project-4',
+          title: 'Local LLM Copilot',
+          kicker: '[PLACEHOLDER] Replace with your Project #4',
+          badge: 'PLACEHOLDER',
+          badgeType: 'placeholder',
+          timeline: 'Swap With Real Date',
+          category: 'Ollama / Local AI',
+          match: 'Template Slot',
+          tags: ['Ollama', 'Python', 'Prompt Engineering'],
+          shortDesc: '[PLACEHOLDER] Highlight a private local LLM tool built with Ollama and prompt engineering.',
+          description: '[PLACEHOLDER DESCRIPTION] Replace this slot with any offline/local model project, summarization utility, or coding assistant powered by Ollama on your machine.',
+          highlights: [
+            '[PLACEHOLDER] Explain which local model and workflow you used.',
+            '[PLACEHOLDER] Share latency, privacy, or UX highlights.',
+            '[PLACEHOLDER] Update image and GitHub link in index.html.'
+          ],
+          tools: ['Ollama', 'Python', 'Prompt Engineering', 'LLMs'],
+          role: '[PLACEHOLDER] Your Role',
+          linkUrl: '',
+          linkLabel: '',
+          image: makeArtwork({ title: 'OLLAMA AI', subtitle: 'PLACEHOLDER #4', tag: 'REPLACE THIS CARD', c1: '#161616', c2: '#3f2e12', accent: '#f59e0b', motif: 'code' }),
+          screenshots: [
+            { caption: '[PLACEHOLDER] Add Screenshot 1', src: makeArtwork({ title: 'SCREENSHOT 1', subtitle: 'REPLACE IN CODE', tag: 'PLACEHOLDER', c1: '#181512', c2: '#432d0f', accent: '#f59e0b', motif: 'code' }) }
+          ]
+        },
+        {
+          id: 'placeholder-project-5',
+          title: 'Prompt Eval Workbench',
+          kicker: '[PLACEHOLDER] Replace with your Project #5',
+          badge: 'PLACEHOLDER',
+          badgeType: 'placeholder',
+          timeline: 'Swap With Real Date',
+          category: 'GenAI Testing',
+          match: 'Template Slot',
+          tags: ['Prompt Engineering', 'Embeddings', 'SQL'],
+          shortDesc: '[PLACEHOLDER] Showcase prompt comparison, accuracy validation, or LLM evaluation scripts.',
+          description: '[PLACEHOLDER DESCRIPTION] Great slot for a prompt testing suite, automated eval dashboard, or benchmarking notebook demonstrating how you improve LLM response quality.',
+          highlights: [
+            '[PLACEHOLDER] Document test datasets or evaluation criteria.',
+            '[PLACEHOLDER] Include real before/after prompt tuning findings.',
+            '[PLACEHOLDER] Attach screenshots of the UI or notebook charts.'
+          ],
+          tools: ['Python', 'Prompt Engineering', 'SQL', 'MongoDB'],
+          role: '[PLACEHOLDER] Your Role',
+          linkUrl: '',
+          linkLabel: '',
+          image: makeArtwork({ title: 'PROMPT LAB', subtitle: 'PLACEHOLDER #5', tag: 'REPLACE THIS CARD', c1: '#0c1629', c2: '#1b3c73', accent: '#60a5fa', motif: 'grid' }),
+          screenshots: [
+            { caption: '[PLACEHOLDER] Add Screenshot 1', src: makeArtwork({ title: 'SCREENSHOT 1', subtitle: 'REPLACE IN CODE', tag: 'PLACEHOLDER', c1: '#0d1626', c2: '#183668', accent: '#60a5fa', motif: 'waves' }) }
+          ]
+        },
+        {
+          id: 'placeholder-project-6',
+          title: 'Full-Stack AI Web App',
+          kicker: '[PLACEHOLDER] Replace with your Project #6',
+          badge: 'PLACEHOLDER',
+          badgeType: 'placeholder',
+          timeline: 'Swap With Real Date',
+          category: 'Full Stack + AI',
+          match: 'Template Slot',
+          tags: ['Full Stack', 'Backend APIs', 'Supabase'],
+          shortDesc: '[PLACEHOLDER] Add a full-stack web application combining front-end UI, APIs, and AI features.',
+          description: '[PLACEHOLDER DESCRIPTION] Use this slot to feature a full-stack web app, hackathon build, or client deliverable that pairs front-end polish with backend APIs and a database.',
+          highlights: [
+            '[PLACEHOLDER] Describe the stack and user problem solved.',
+            '[PLACEHOLDER] Mention authentication, database schema, or deployment.',
+            '[PLACEHOLDER] Drop in your live demo URL and screenshots.'
+          ],
+          tools: ['Full Stack Web Dev', 'Backend APIs', 'Supabase', 'Git', 'GitHub'],
+          role: '[PLACEHOLDER] Your Role',
+          linkUrl: '',
+          linkLabel: '',
+          image: makeArtwork({ title: 'WEB + AI', subtitle: 'PLACEHOLDER #6', tag: 'REPLACE THIS CARD', c1: '#1a1019', c2: '#59163e', accent: '#f472b6', motif: 'waves' }),
+          screenshots: [
+            { caption: '[PLACEHOLDER] Add Screenshot 1', src: makeArtwork({ title: 'SCREENSHOT 1', subtitle: 'REPLACE IN CODE', tag: 'PLACEHOLDER', c1: '#1b111c', c2: '#4f1738', accent: '#f472b6', motif: 'grid' }) }
+          ]
+        }
+      ],
+
+      /* ROW 2: CONTINUE WATCHING (Ongoing work with progress bars) */
+      continueWatching: [
+        {
+          id: 'cw-quantum',
+          title: 'Quantum QLabs Internship',
+          kicker: 'AI Generalist Intern • July 2026 – Present',
+          badge: 'ONGOING',
+          badgeType: 'live',
+          progress: 78,
+          progressLabel: 'Ongoing',
+          timeline: 'July 2026 – Present',
+          category: 'Active Internship',
+          match: 'Current Role',
+          tags: ['LLMs', 'RAG', 'Prompt Engineering'],
+          shortDesc: 'Building and validating LLM-powered apps with document processing, embeddings, vector search, and prompt tuning.',
+          description: 'Currently contributing as an AI Generalist Intern at Quantum QLabs, focused on developing, integrating, and validating Generative AI and LLM-powered applications.',
+          highlights: [
+            'Building and validating LLM-powered applications involving document processing, embeddings, vector search, and response generation.',
+            'Integrating GenAI models into applications and applying prompt engineering to improve response accuracy.'
+          ],
+          tools: ['Python', 'LLMs', 'Embeddings', 'Vector Search', 'Prompt Engineering', 'GenAI'],
+          role: 'AI Generalist Intern',
+          linkUrl: 'https://linkedin.com/in/sakthi-kumar-s',
+          linkLabel: 'View Experience on LinkedIn',
+          image: makeArtwork({ title: 'QUANTUM', subtitle: 'AI GENERALIST INTERN', tag: 'CURRENTLY WATCHING', c1: '#0e0f17', c2: '#580a10', accent: '#e50914', motif: 'neural' })
+        },
+        {
+          id: 'cw-havox-v2',
+          title: 'HavoxAI — Next Season',
+          kicker: 'Ongoing iteration • Live at havox.in',
+          badge: 'ACTIVE',
+          badgeType: 'placeholder',
+          progress: 62,
+          progressLabel: '[Update %]',
+          timeline: 'Continuous Build',
+          category: 'RAG Roadmap',
+          match: 'Live Product',
+          tags: ['RAG', 'Vector Search', 'PDF Q&A'],
+          shortDesc: '[PLACEHOLDER] Track upcoming HavoxAI features, retrieval improvements, and UI polish here.',
+          description: 'HavoxAI is live at havox.in. Update this ongoing card with your actual next-milestone roadmap (e.g., citations, faster chunking, mobile UX, or multi-PDF study packs).',
+          highlights: [
+            'Live production baseline already deployed at havox.in.',
+            '[PLACEHOLDER] Replace progress bar % and add your current sprint goals.'
+          ],
+          tools: ['RAG Pipelines', 'Embeddings', 'Vector Search', 'Prompt Engineering'],
+          role: 'Creator & Maintainer',
+          linkUrl: 'https://havox.in',
+          linkLabel: 'Open havox.in',
+          image: makeArtwork({ title: 'HAVOX V2', subtitle: 'ROADMAP IN PROGRESS', tag: 'UPDATE PROGRESS %', c1: '#16111c', c2: '#4d0b24', accent: '#fb7185', motif: 'docs' })
+        },
+        {
+          id: 'cw-degree',
+          title: 'B.E. CSE (AI & ML)',
+          kicker: 'Erode Sengunthar Engineering College',
+          badge: '2024–2028',
+          badgeType: 'live',
+          progress: 55,
+          progressLabel: 'CGPA 8.20',
+          timeline: '2024 – 2028 (Expected)',
+          category: 'Education',
+          match: '8.20 CGPA',
+          tags: ['AI & ML', 'DSA', 'OOP'],
+          shortDesc: 'Pursuing Bachelor of Engineering in Computer Science and Engineering (AI & ML) with 8.20 CGPA.',
+          description: 'Undergraduate degree focused on Computer Science fundamentals, Artificial Intelligence, and Machine Learning at Erode Sengunthar Engineering College.',
+          highlights: [
+            'Current CGPA: 8.20 (Expected graduation: 2028).',
+            'Hands-on focus on Data Structures & Algorithms, Object-Oriented Programming, and Generative AI systems.'
+          ],
+          tools: ['Python', 'Java', 'SQL', 'DSA', 'OOP', 'Machine Learning', 'Deep Learning'],
+          role: 'Undergraduate Student',
+          linkUrl: '',
+          linkLabel: '',
+          image: makeArtwork({ title: 'B.E. AI/ML', subtitle: 'CGPA 8.20 • 2024–2028', tag: 'EDUCATION SERIES', c1: '#0d1522', c2: '#1b3158', accent: '#60a5fa', motif: 'grid' })
+        },
+        {
+          id: 'cw-community',
+          title: 'Unbound & Sinthan\'AI',
+          kicker: 'Startup Ecosystem & Hackathon Leadership',
+          badge: 'LEADERSHIP',
+          badgeType: 'live',
+          progress: 70,
+          progressLabel: '480+ Reach',
+          timeline: 'Ongoing Community',
+          category: 'Activities & Leadership',
+          match: 'Organizer',
+          tags: ['Leadership', 'Hackathons', 'Community'],
+          shortDesc: 'Supporting Unbound Startup Ecosystem events and co-organizing Sinthan\'AI Hackathon (480+ participants).',
+          description: 'Active student organizer contributing to campus innovation, startup initiatives, and large-scale AI hackathons.',
+          highlights: [
+            'Organizer — Unbound Startup Ecosystem: Supported the startup ecosystem initiative and its event activities.',
+            'Organizer — Sinthan\'AI Hackathon: Contributed to organizing the hackathon, which saw 480+ members participate.'
+          ],
+          tools: ['Event Operations', 'Community Building', 'Collaboration'],
+          role: 'Organizer',
+          linkUrl: 'https://linkedin.com/in/sakthi-kumar-s',
+          linkLabel: 'Connect on LinkedIn',
+          image: makeArtwork({ title: 'COMMUNITY', subtitle: '480+ PARTICIPANTS', tag: 'LEADERSHIP TRACK', c1: '#0f1b16', c2: '#164d36', accent: '#34d399', motif: 'trophy' })
+        },
+        {
+          id: 'cw-agents',
+          title: 'Deep Dive: Local AI & Agents',
+          kicker: '[PLACEHOLDER] Ongoing R&D Track',
+          badge: 'PLACEHOLDER',
+          badgeType: 'placeholder',
+          progress: 45,
+          progressLabel: '[Update %]',
+          timeline: 'Self-Paced R&D',
+          category: 'Learning Track',
+          match: 'Update Later',
+          tags: ['Ollama', 'LangChain', 'Deep Learning'],
+          shortDesc: '[PLACEHOLDER] Update with your active learning project, course, or research experiment.',
+          description: '[PLACEHOLDER DESCRIPTION] Keep recruiters updated on what you are actively exploring right now — e.g., agentic RAG, tool calling, fine-tuning, or local inference benchmarks with Ollama.',
+          highlights: [
+            '[PLACEHOLDER] Add your current experiment or milestone.',
+            '[PLACEHOLDER] Update the progress percentage in PORTFOLIO_DATA.continueWatching.'
+          ],
+          tools: ['Ollama', 'LangChain', 'Deep Learning', 'NLP'],
+          role: 'Independent Learner',
+          linkUrl: 'https://github.com/Sathikumar14',
+          linkLabel: 'Browse GitHub',
+          image: makeArtwork({ title: 'R&D LAB', subtitle: 'UPDATE THIS CARD', tag: 'PLACEHOLDER TRACK', c1: '#18130d', c2: '#54300c', accent: '#fbbf24', motif: 'waves' })
+        }
+      ],
+
+      /* ROW 3: TOP 10 SKILLS (Exact skills from resume) */
+      top10Skills: [
+        { rank: 1, title: 'Python', cat: 'Programming', c1: '#102033', c2: '#1e4e79', accent: '#ffd43b', motif: 'code', desc: 'Primary language used across LLM apps, RAG pipelines, document processing, ML/NLP experiments, and backend APIs.' },
+        { rank: 2, title: 'RAG Pipelines', cat: 'Generative AI', c1: '#240b0e', c2: '#6b0f18', accent: '#ff424d', motif: 'docs', desc: 'Designing Retrieval-Augmented Generation workflows end to end — ingestion, chunking, embeddings, retrieval, and grounded answers (see HavoxAI).' },
+        { rank: 3, title: 'LLMs & GenAI', cat: 'Generative AI', c1: '#1a1026', c2: '#4c1d95', accent: '#a78bfa', motif: 'neural', desc: 'Integrating Large Language Models into practical applications, validating outputs, and running local workflows.' },
+        { rank: 4, title: 'Prompt Engineering', cat: 'Generative AI', c1: '#231309', c2: '#7c2d12', accent: '#fb923c', motif: 'waves', desc: 'Structuring and iteratively refining prompts to improve response accuracy, context grounding, and reliability.' },
+        { rank: 5, title: 'Embeddings & Vector Search', cat: 'Generative AI', c1: '#0a1f1d', c2: '#115e59', accent: '#2dd4bf', motif: 'neural', desc: 'Generating semantic embeddings and querying vector indexes to retrieve the right passages from PDFs and docs.' },
+        { rank: 6, title: 'LangChain', cat: 'Frameworks', c1: '#0f172a', c2: '#1e3a8a', accent: '#60a5fa', motif: 'grid', desc: 'Framework experience for chaining LLM calls, document loaders, retrieval steps, and conversational flows.' },
+        { rank: 7, title: 'ML, DL & NLP', cat: 'AI / ML', c1: '#1a1020', c2: '#701a75', accent: '#e879f9', motif: 'health', desc: 'Foundations across Machine Learning, Deep Learning, and Natural Language Processing (applied in Zeni Health AI and Simplilearn ML cert).' },
+        { rank: 8, title: 'Full Stack & APIs', cat: 'Development', c1: '#111827', c2: '#374151', accent: '#93c5fd', motif: 'code', desc: 'Building and integrating front-end interfaces, backend APIs, and AI-driven web features (practiced at Inzovate Technologys).' },
+        { rank: 9, title: 'Postgres, Mongo & Supabase', cat: 'Databases', c1: '#0b1e14', c2: '#14532d', accent: '#4ade80', motif: 'grid', desc: 'Working across relational and document databases — PostgreSQL, MongoDB, and Supabase for modern web and AI apps.' },
+        { rank: 10, title: 'Java, SQL, DSA & OOP', cat: 'Core Foundations', c1: '#1f1612', c2: '#78350f', accent: '#fbbf24', motif: 'trophy', desc: 'Strong engineering fundamentals including Java (Developers Arena Internship), SQL, Data Structures & Algorithms, and OOP.' }
+      ],
+
+      /* ROW 4: CLIENT WINS & EXPERIENCE (Internships, live launches, leadership + 1 placeholder) */
+      clientWins: [
+        {
+          id: 'win-quantum',
+          title: 'Quantum QLabs',
+          kicker: 'AI Generalist Intern • July 2026 – Present',
+          badge: 'INTERNSHIP',
+          badgeType: 'live',
+          timeline: 'July 2026 – Present',
+          category: 'Internship Experience',
+          match: 'Active Role',
+          tags: ['LLMs', 'RAG', 'Prompt Engineering'],
+          shortDesc: 'Building and validating LLM-powered applications with document processing, embeddings, and vector search.',
+          description: 'Internship focused on applied Generative AI engineering — bringing reliable document processing, semantic retrieval, and prompt optimization into real applications.',
+          highlights: [
+            'Building and validating LLM-powered applications involving document processing, embeddings, vector search, and response generation.',
+            'Integrating GenAI models into applications and applying prompt engineering to improve response accuracy.'
+          ],
+          tools: ['LLMs', 'Embeddings', 'Vector Search', 'Prompt Engineering', 'Python'],
+          role: 'AI Generalist Intern',
+          linkUrl: 'https://linkedin.com/in/sakthi-kumar-s',
+          linkLabel: 'View on LinkedIn',
+          image: makeArtwork({ title: 'QUANTUM', subtitle: 'AI GENERALIST INTERN', tag: 'JULY 2026 – PRESENT', c1: '#141118', c2: '#5f0912', accent: '#e50914', motif: 'neural' })
+        },
+        {
+          id: 'win-inzovate',
+          title: 'Inzovate Technologys',
+          kicker: 'Full Stack Web Dev + AI Intern',
+          badge: 'INTERNSHIP',
+          badgeType: 'live',
+          timeline: '18 June 2026 – 03 July 2026',
+          category: 'Internship Experience',
+          match: 'Completed',
+          tags: ['Full Stack', 'Web Dev', 'AI Features'],
+          shortDesc: 'Built and integrated front-end and back-end web components while exploring AI-driven web features.',
+          description: 'Short intensive internship at Inzovate Technologys Pvt Ltd bridging full-stack web engineering with practical AI integration.',
+          highlights: [
+            'Built and integrated front-end and back-end components for web applications.',
+            'Explored AI-driven features and their integration into web applications.'
+          ],
+          tools: ['Full Stack Web Development', 'Backend APIs', 'AI Integration'],
+          role: 'Full Stack Web Development + AI Intern',
+          linkUrl: 'https://linkedin.com/in/sakthi-kumar-s',
+          linkLabel: 'View on LinkedIn',
+          image: makeArtwork({ title: 'INZOVATE', subtitle: 'FULL STACK + AI INTERN', tag: 'JUN – JUL 2026', c1: '#0c1626', c2: '#1b3e6e', accent: '#38bdf8', motif: 'code' })
+        },
+        {
+          id: 'win-sinthanai',
+          title: "Sinthan'AI Hackathon",
+          kicker: '480+ Participants • Organizer',
+          badge: '480+ REACH',
+          badgeType: 'live',
+          timeline: 'Leadership Highlight',
+          category: 'Event Impact',
+          match: '480+ Members',
+          tags: ['Hackathon', 'Leadership', 'AI Community'],
+          shortDesc: "Contributed to organizing Sinthan'AI Hackathon, bringing together 480+ participating members.",
+          description: "Helped organize and coordinate Sinthan'AI Hackathon, creating an energized environment where over 480 participants collaborated and built AI ideas.",
+          highlights: [
+            "480+ members participated in the Sinthan'AI Hackathon.",
+            'Demonstrated coordination, teamwork, and execution at campus scale.'
+          ],
+          tools: ['Leadership', 'Event Coordination', 'Community Building'],
+          role: 'Organizer',
+          linkUrl: '',
+          linkLabel: '',
+          image: makeArtwork({ title: '480+ BUILT', subtitle: "SINTHAN'AI HACKATHON", tag: 'LEADERSHIP WIN', c1: '#0d1b15', c2: '#14532d', accent: '#4ade80', motif: 'trophy' })
+        },
+        {
+          id: 'win-havox-case',
+          title: 'HavoxAI Live Launch',
+          kicker: 'Academic RAG Assistant • havox.in',
+          badge: 'LIVE CASE',
+          badgeType: 'live',
+          timeline: 'Live Deployment',
+          category: 'Product Launch',
+          match: 'Deployed',
+          tags: ['RAG', 'PDFs', 'Live Web'],
+          shortDesc: 'Shipped a public-facing RAG academic assistant helping students query uploaded textbooks and PDFs.',
+          description: 'Took HavoxAI from concept to a live web product at havox.in — combining document ingestion, semantic vector search, and grounded LLM generation.',
+          highlights: [
+            'Handles uploaded textbooks and academic PDFs for focused study Q&A.',
+            'Live and publicly accessible at havox.in.'
+          ],
+          tools: ['RAG Pipelines', 'Embeddings', 'Vector Search', 'Python'],
+          role: 'Builder',
+          linkUrl: 'https://havox.in',
+          linkLabel: 'Visit havox.in',
+          image: makeArtwork({ title: 'HAVOX.IN', subtitle: 'SHIPPED RAG PRODUCT', tag: 'CASE STUDY', c1: '#191015', c2: '#6b121c', accent: '#fb7185', motif: 'docs' })
+        },
+        {
+          id: 'win-unbound',
+          title: 'Unbound Startup Ecosystem',
+          kicker: 'Organizer • Startup Initiatives',
+          badge: 'LEADERSHIP',
+          badgeType: 'live',
+          timeline: 'Activities & Leadership',
+          category: 'Startup Community',
+          match: 'Organizer',
+          tags: ['Startups', 'Events', 'Collaboration'],
+          shortDesc: 'Supported the Unbound Startup Ecosystem initiative and its student event activities.',
+          description: 'Contributed as an Organizer for Unbound Startup Ecosystem, helping run initiatives and events connecting student builders with entrepreneurship.',
+          highlights: [
+            'Supported the startup ecosystem initiative and coordinated event activities.'
+          ],
+          tools: ['Operations', 'Stakeholder Coordination', 'Community Growth'],
+          role: 'Organizer',
+          linkUrl: '',
+          linkLabel: '',
+          image: makeArtwork({ title: 'UNBOUND', subtitle: 'STARTUP ECOSYSTEM', tag: 'ORGANIZER', c1: '#1c150c', c2: '#5c3a0f', accent: '#fbbf24', motif: 'waves' })
+        },
+        {
+          id: 'win-placeholder',
+          title: 'Next Client Case Study',
+          kicker: '[PLACEHOLDER] Add measurable client result',
+          badge: 'PLACEHOLDER',
+          badgeType: 'placeholder',
+          timeline: '[Month Year]',
+          category: 'Client Case Study',
+          match: 'Template Slot',
+          tags: ['Case Study', 'Metrics', 'GenAI'],
+          shortDesc: '[PLACEHOLDER] Add a freelance or team client win with problem, solution, and quantified impact.',
+          description: '[PLACEHOLDER DESCRIPTION] Replace this card with a real client engagement — outline the business bottleneck, the AI automation or RAG system you built, and the exact measurable result.',
+          highlights: [
+            '[PLACEHOLDER] Problem statement & client context.',
+            '[PLACEHOLDER] Solution built & deployment turnaround.',
+            '[PLACEHOLDER] Verified result (hours saved, accuracy gain, or users reached).'
+          ],
+          tools: ['Python', 'LLMs', 'RAG', 'Backend APIs'],
+          role: '[PLACEHOLDER] Your Role',
+          linkUrl: '',
+          linkLabel: '',
+          image: makeArtwork({ title: 'YOUR WIN', subtitle: 'ADD CLIENT METRIC', tag: 'PLACEHOLDER SLOT', c1: '#15151a', c2: '#2e2b45', accent: '#a5b4fc', motif: 'grid' })
+        }
+      ],
+
+      /* ROW 5: BEHIND THE SCENES (Story, Education, Certifications, Tools, Leadership) */
+      behindTheScenes: [
+        {
+          id: 'bts-story',
+          title: 'The Origin Story',
+          kicker: 'Professional Summary',
+          badge: 'BIO',
+          badgeType: 'live',
+          timeline: 'Sathikumar S',
+          category: 'About Me',
+          match: 'Summary',
+          tags: ['GenAI', 'RAG', 'Python'],
+          shortDesc: 'CSE (AI & ML) student focused on practical LLM apps, document processing, embeddings, and prompt engineering.',
+          description: 'CSE (AI & ML) student with hands-on experience developing LLM-powered applications and Retrieval-Augmented Generation (RAG) systems. Familiar with Python, document processing, embeddings, vector search, and prompt engineering. Seeking a Generative AI role to build practical AI-powered solutions.',
+          highlights: [
+            'Combines AI/ML academic rigor (CGPA 8.20) with hands-on internship execution.',
+            'Built both a live RAG product (havox.in) and an open-source NLP health assistant (Zeni Health AI).',
+            'Driven to build practical, grounded AI solutions that help real users.'
+          ],
+          tools: ['Python', 'Java', 'SQL', 'LLMs', 'RAG Pipelines', 'Prompt Engineering'],
+          role: 'Generative AI Engineer',
+          linkUrl: 'https://linkedin.com/in/sakthi-kumar-s',
+          linkLabel: 'Full Profile on LinkedIn',
+          image: makeArtwork({ title: 'MY STORY', subtitle: 'BUILDER BIO', tag: 'BEHIND THE SCENES', c1: '#141418', c2: '#550910', accent: '#e50914', motif: 'neural' })
+        },
+        {
+          id: 'bts-college',
+          title: 'Erode Sengunthar Engg. College',
+          kicker: 'B.E. CSE (AI & ML) • CGPA: 8.20',
+          badge: 'EDUCATION',
+          badgeType: 'live',
+          timeline: '2024 – 2028 (Expected)',
+          category: 'Education',
+          match: 'CGPA 8.20',
+          tags: ['AI & ML', 'B.E.', '2028'],
+          shortDesc: 'Bachelor of Engineering in Computer Science and Engineering (AI & ML) with 8.20 CGPA.',
+          description: 'Currently pursuing B.E. Computer Science and Engineering (AI & ML) at Erode Sengunthar Engineering College.',
+          highlights: [
+            'Timeline: 2024 – 2028 (Expected).',
+            'Academic Performance: CGPA 8.20.',
+            'Core focus: AI & ML, Data Structures & Algorithms, Object-Oriented Programming.'
+          ],
+          tools: ['Data Structures & Algorithms', 'OOP', 'Machine Learning', 'Deep Learning', 'NLP'],
+          role: 'Student',
+          linkUrl: '',
+          linkLabel: '',
+          image: makeArtwork({ title: 'ESEC', subtitle: 'B.E. CSE (AI & ML)', tag: 'CGPA 8.20', c1: '#0e1624', c2: '#1f3661', accent: '#60a5fa', motif: 'grid' })
+        },
+        {
+          id: 'bts-school',
+          title: 'Annai Matric Hr. Sec. School',
+          kicker: 'HSC – Computer with Mathematics',
+          badge: 'HSC 2024',
+          badgeType: 'live',
+          timeline: '2024 • Tiruppur',
+          category: 'Education',
+          match: '73.5%',
+          tags: ['HSC', 'Computer', 'Mathematics'],
+          shortDesc: 'Higher Secondary Certificate (Computer with Mathematics) — 73.5%, Tiruppur.',
+          description: 'Completed Higher Secondary education in Computer with Mathematics at Annai Matric Higher Secondary School, Tiruppur in 2024.',
+          highlights: [
+            'Stream: Computer with Mathematics.',
+            'Score: 73.5% (2024).'
+          ],
+          tools: ['Computer Science', 'Mathematics'],
+          role: 'Alumni',
+          linkUrl: '',
+          linkLabel: '',
+          image: makeArtwork({ title: 'HSC 2024', subtitle: 'TIRUPPUR • 73.5%', tag: 'FOUNDATIONS', c1: '#141720', c2: '#2d3748', accent: '#cbd5e1', motif: 'waves' })
+        },
+        {
+          id: 'bts-certs',
+          title: 'Certifications Vault',
+          kicker: '4 Verified Credentials from Resume',
+          badge: '4 CERTS',
+          badgeType: 'live',
+          timeline: '2024 – 2026',
+          category: 'Certifications',
+          match: 'Verified List',
+          tags: ['Infosys', 'Simplilearn', 'Developers Arena'],
+          shortDesc: 'Generative AI & AI (Infosys Springboard), ML using Python (Simplilearn), Java Internship (Developers Arena).',
+          description: 'Structured certifications and internship credentials reinforcing core Generative AI, Machine Learning, and Java engineering skills.',
+          highlights: [
+            'Generative AI — Infosys Springboard',
+            'Artificial Intelligence — Infosys Springboard',
+            'Machine Learning using Python — Simplilearn',
+            'Java Programming Internship — The Developers Arena (03 January 2026 – 03 February 2026)'
+          ],
+          tools: ['Generative AI', 'Artificial Intelligence', 'ML with Python', 'Java'],
+          role: 'Certified Learner',
+          linkUrl: 'https://linkedin.com/in/sakthi-kumar-s',
+          linkLabel: 'View Credentials on LinkedIn',
+          image: makeArtwork({ title: 'CERTIFIED', subtitle: '4 CREDENTIALS', tag: 'INFOSYS • SIMPLILEARN', c1: '#1d1408', c2: '#6b420c', accent: '#fbbf24', motif: 'trophy' })
+        },
+        {
+          id: 'bts-toolkit',
+          title: 'Tools, Databases & Process',
+          kicker: 'How I Build AI Systems',
+          badge: 'STACK',
+          badgeType: 'live',
+          timeline: 'Workflow',
+          category: 'Tools & Process',
+          match: 'Full Pipeline',
+          tags: ['Ollama', 'LangChain', 'Supabase', 'Git'],
+          shortDesc: 'From PDF ingestion & prompt iteration to vector search, databases, backend APIs, and GitHub shipping.',
+          description: 'My practical workflow: understand the user question → ingest & clean data → generate embeddings & wire vector search → tune prompts & validate outputs → ship behind clean APIs and responsive web UI.',
+          highlights: [
+            'Languages: Python, Java, SQL.',
+            'Frameworks & Dev: LangChain, Backend APIs, Full Stack Web Development.',
+            'Databases: PostgreSQL, MongoDB, Supabase.',
+            'Tools: Git, GitHub, Ollama.'
+          ],
+          tools: ['Ollama', 'Git', 'GitHub', 'LangChain', 'PostgreSQL', 'MongoDB', 'Supabase', 'Backend APIs'],
+          role: 'End-to-End Builder',
+          linkUrl: 'https://github.com/Sathikumar14',
+          linkLabel: 'Explore GitHub',
+          image: makeArtwork({ title: 'TOOLKIT', subtitle: 'OLLAMA • GIT • DB', tag: 'MY PROCESS', c1: '#0a1d1c', c2: '#134e4a', accent: '#2dd4bf', motif: 'code' })
+        }
+      ],
+
+      /* ROW 6: CRITICS' REVIEWS (Clearly marked placeholders) */
+      reviews: [
+        {
+          stars: 5,
+          quote: '“[PLACEHOLDER] Replace this with a short quote from a mentor, internship supervisor, or professor highlighting your RAG & LLM problem-solving.”',
+          name: '[Mentor / Manager Name]',
+          role: '[Role] • Quantum QLabs',
+          initials: 'MM'
+        },
+        {
+          stars: 5,
+          quote: '“[PLACEHOLDER] Add feedback from your Inzovate Technologys internship or a client who used one of your web + AI deliverables.”',
+          name: '[Client / Lead Name]',
+          role: '[Role] • Inzovate Technologys',
+          initials: 'CL'
+        },
+        {
+          stars: 5,
+          quote: '“[PLACEHOLDER] Drop a quote from a teammate or participant about your leadership during Sinthan\'AI Hackathon (480+ participants).”',
+          name: '[Teammate / Organizer Name]',
+          role: "Sinthan'AI Hackathon",
+          initials: 'TO'
+        },
+        {
+          stars: 5,
+          quote: '“[PLACEHOLDER] Add a student or user review about how HavoxAI helped them query textbooks and study faster.”',
+          name: '[User Name]',
+          role: 'HavoxAI User • havox.in',
+          initials: 'HU'
+        }
+      ],
+
+      /* INTERACTIVE SHOWREEL CHAPTERS */
+      reelChapters: [
+        {
+          tag: 'CHAPTER 1 / 4 • INTRO',
+          title: 'SATHIKUMAR S',
+          text: 'Generative AI Engineer | Python | LLM | RAG. CSE (AI & ML) student at Erode Sengunthar Engineering College (CGPA 8.20) building practical, grounded AI solutions.',
+          bg: makeArtwork({ title: '', c1: '#111', c2: '#6b0a12', accent: '#e50914', motif: 'neural' }),
+          ctaLabel: 'Explore Trending Builds',
+          ctaHref: '#projects'
+        },
+        {
+          tag: 'CHAPTER 2 / 4 • FLAGSHIP BUILD',
+          title: 'HAVOXAI & ZENI HEALTH AI',
+          text: 'Shipped HavoxAI (havox.in) — a live RAG academic assistant for uploaded PDFs — plus Zeni Health AI, an open-source ML & NLP health chatbot powered by medical datasets and backend APIs.',
+          bg: makeArtwork({ title: '', c1: '#0a1d20', c2: '#0f4c4c', accent: '#2dd4bf', motif: 'docs' }),
+          ctaLabel: 'Visit havox.in',
+          ctaHref: 'https://havox.in',
+          external: true
+        },
+        {
+          tag: 'CHAPTER 3 / 4 • EXPERIENCE & IMPACT',
+          title: 'INTERNSHIPS & 480+ HACKATHON',
+          text: 'AI Generalist Intern at Quantum QLabs (July 2026 – Present), Full Stack + AI Intern at Inzovate Technologys Pvt Ltd, and Organizer of Sinthan\'AI Hackathon (480+ participants).',
+          bg: makeArtwork({ title: '', c1: '#12151f', c2: '#1d4d32', accent: '#4ade80', motif: 'trophy' }),
+          ctaLabel: 'See Experience Row',
+          ctaHref: '#experience'
+        },
+        {
+          tag: 'CHAPTER 4 / 4 • YOUR NEXT SEASON',
+          title: 'LET’S BUILD TOGETHER',
+          text: 'Open for Generative AI internships, collaborations, and practical AI builds. Reach out via sakthikumarthams@gmail.com or WhatsApp +91 9629860921.',
+          bg: makeArtwork({ title: '', c1: '#141414', c2: '#7a0910', accent: '#ff424d', motif: 'waves' }),
+          ctaLabel: 'Jump to Contact',
+          ctaHref: '#contact'
+        }
+      ]
+    };
+
+    /* =========================================================================
+       STATE & DOM HELPERS
+       ========================================================================= */
+    let activeProfile = PROFILES[0];
+    let lastFocusedEl = null;
+    let reelIndex = 0;
+    let reelTimer = null;
+    let reelPaused = false;
+    let reelElapsed = 0;
+    const REEL_DURATION_MS = 5200;
+
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = $('#toast');
+      el.textContent = msg;
+      el.classList.add('is-show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('is-show'), 2600);
+    }
+
+    /* =========================================================================
+       PROFILE GATE ("WHO'S WATCHING?")
+       ========================================================================= */
+    function renderProfiles() {
+      const grid = $('#profileGrid');
+      grid.innerHTML = PROFILES.map(p => `
+        <button class="profile-card" type="button" data-profile-id="${p.id}">
+          <div class="profile-avatar">${makeAvatarSvg(p)}</div>
+          <span class="profile-name">${escapeHtml(p.name)}</span>
+          <span class="profile-desc">${escapeHtml(p.desc)}</span>
+        </button>
+      `).join('');
+
+      grid.addEventListener('click', e => {
+        const btn = e.target.closest('[data-profile-id]');
+        if (!btn) return;
+        selectProfile(btn.dataset.profileId, true);
+      });
+    }
+
+    function selectProfile(id, closeGate = false) {
+      const found = PROFILES.find(p => p.id === id) || PROFILES[0];
+      activeProfile = found;
+
+      // Update Hero billboard text dynamically
+      const pitchEl = $('#heroPitch');
+      pitchEl.style.opacity = '0';
+      setTimeout(() => {
+        $('#heroEyebrow').textContent = found.eyebrow;
+        $('#heroMatch').textContent = found.match;
+        $('#heroRightTag').textContent = found.rightTag;
+        $('#heroPrimaryLabel').textContent = found.primaryLabel;
+        pitchEl.textContent = found.pitch;
+        pitchEl.style.opacity = '1';
+      }, 120);
+
+      // Update navbar profile chip
+      $('#navProfileAvatar').innerHTML = makeAvatarSvg(found);
+      $('#navProfileLabel').textContent = found.name;
+
+      if (closeGate) {
+        $('#profileGate').classList.add('is-hidden');
+        document.body.classList.remove('no-scroll');
+        showToast(`Viewing as ${found.name} — portfolio tailored for you.`);
+        setTimeout(() => $('#playShowreelBtn').focus({ preventScroll: true }), 260);
+      }
+    }
+
+    function openProfileGate() {
+      $('#profileGate').classList.remove('is-hidden');
+      document.body.classList.add('no-scroll');
+      const firstCard = $('#profileGrid .profile-card');
+      if (firstCard) firstCard.focus({ preventScroll: true });
+    }
+
+    /* =========================================================================
+       CARD RENDERERS
+       ========================================================================= */
+    function buildStandardCard(item, showProgress = false) {
+      const badgeClass = item.badgeType === 'placeholder' ? 'placeholder' : (item.badgeType === 'live' ? 'live' : '');
+      const progressMarkup = showProgress ? `
+        <div class="card-progress">
+          <div class="progress-track" aria-label="${item.progress}% complete">
+            <div class="progress-fill" style="width:${item.progress}%"></div>
+          </div>
+          <span class="progress-label">${escapeHtml(item.progressLabel)}</span>
+        </div>` : '';
+
+      return `
+        <article class="card" role="listitem" tabindex="0" data-item-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.title)} — ${escapeHtml(item.kicker)}">
+          <div class="card-inner">
+            <div class="card-media">
+              <img src="${item.image}" alt="${escapeHtml(item.title)} — ${escapeHtml(item.kicker)}" loading="lazy" />
+              ${item.badge ? `<span class="card-badge ${badgeClass}">${escapeHtml(item.badge)}</span>` : ''}
+              <div class="card-caption">
+                <div class="card-title">${escapeHtml(item.title)}</div>
+                <div class="card-kicker">${escapeHtml(item.kicker)}</div>
+              </div>
+            </div>
+            ${progressMarkup}
+            <div class="card-mobile-meta">${escapeHtml(item.shortDesc)}</div>
+          </div>
+
+          <div class="card-preview" aria-hidden="true">
+            <div class="preview-tags">
+              <span class="tag-chip accent">${escapeHtml(item.match || item.category)}</span>
+              ${(item.tags || []).slice(0, 3).map(t => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('')}
+            </div>
+            <p class="preview-desc">${escapeHtml(item.shortDesc)}</p>
+            <div class="preview-cta">
+              <span>View Project</span>
+              <span>&#9654;</span>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function buildTop10Card(skill) {
+      const img = makeArtwork({
+        title: skill.title,
+        c1: skill.c1,
+        c2: skill.c2,
+        accent: skill.accent,
+        motif: skill.motif,
+        ratio: 'poster'
+      });
+
+      const isTwoDigit = skill.rank >= 10;
+      const numViewBox = isTwoDigit ? '0 0 185 180' : '0 0 120 180';
+      const fontSize = isTwoDigit ? 156 : 196;
+      const xPos = isTwoDigit ? 0 : 8;
+
+      return `
+        <article class="top10-card" role="listitem" tabindex="0" data-skill-rank="${skill.rank}" aria-label="Skill number ${skill.rank}: ${escapeHtml(skill.title)}">
+          <div class="top10-rank" aria-hidden="true">
+            <svg viewBox="${numViewBox}">
+              <text x="${xPos}" y="162" fill="#141414" stroke="#808080" stroke-width="5" paint-order="stroke fill" font-family="Bebas Neue, Impact, Arial Narrow, sans-serif" font-size="${fontSize}" letter-spacing="${isTwoDigit ? -6 : 0}">${skill.rank}</text>
+            </svg>
+          </div>
+          <div class="top10-poster">
+            <img src="${img}" alt="Top 10 Skill #${skill.rank}: ${escapeHtml(skill.title)} (${escapeHtml(skill.cat)})" loading="lazy" />
+            <div class="top10-info">
+              <div class="top10-label">#${skill.rank} IN STACK</div>
+              <div class="top10-name">${escapeHtml(skill.title)}</div>
+              <div class="top10-cat">${escapeHtml(skill.cat)}</div>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function buildReviewCard(rev) {
+      const stars = '★'.repeat(rev.stars) + '☆'.repeat(5 - rev.stars);
+      return `
+        <article class="review-card" role="listitem">
+          <div>
+            <div class="review-top">
+              <span class="stars" aria-label="${rev.stars} out of 5 stars">${stars}</span>
+              <span class="review-badge">Placeholder</span>
+            </div>
+            <p class="review-quote" style="margin-top: 14px;">${escapeHtml(rev.quote)}</p>
+          </div>
+          <div class="review-author">
+            <div class="review-avatar" aria-hidden="true">${escapeHtml(rev.initials)}</div>
+            <div>
+              <div class="review-name">${escapeHtml(rev.name)}</div>
+              <div class="review-role">${escapeHtml(rev.role)}</div>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderAllRows() {
+      $('#trendingTrack').innerHTML = PORTFOLIO_DATA.trending.map(item => buildStandardCard(item, false)).join('');
+      $('#continueTrack').innerHTML = PORTFOLIO_DATA.continueWatching.map(item => buildStandardCard(item, true)).join('');
+      $('#skillsTrack').innerHTML = PORTFOLIO_DATA.top10Skills.map(buildTop10Card).join('');
+      $('#winsTrack').innerHTML = PORTFOLIO_DATA.clientWins.map(item => buildStandardCard(item, false)).join('');
+      $('#btsTrack').innerHTML = PORTFOLIO_DATA.behindTheScenes.map(item => buildStandardCard(item, false)).join('');
+      $('#reviewsTrack').innerHTML = PORTFOLIO_DATA.reviews.map(buildReviewCard).join('');
+    }
+
+    /* Lookup map for modal opening */
+    function findItemById(id) {
+      return [
+        ...PORTFOLIO_DATA.trending,
+        ...PORTFOLIO_DATA.continueWatching,
+        ...PORTFOLIO_DATA.clientWins,
+        ...PORTFOLIO_DATA.behindTheScenes
+      ].find(item => item.id === id);
+    }
+
+    function findSkillAsItem(rank) {
+      const s = PORTFOLIO_DATA.top10Skills.find(item => item.rank === Number(rank));
+      if (!s) return null;
+      return {
+        title: `#${s.rank} ${s.title}`,
+        timeline: `Top 10 Skill • ${s.cat}`,
+        match: 'Core Skill',
+        category: s.cat,
+        description: s.desc,
+        highlights: [
+          `Ranked #${s.rank} in Sathikumar S's Generative AI & Software Engineering stack.`,
+          'Listed directly from Sathikumar S’s resume technical skills section.'
+        ],
+        tools: [s.title, s.cat, 'Resume Verified'],
+        role: 'Technical Skill',
+        linkUrl: '#projects',
+        linkLabel: 'See Projects',
+        image: makeArtwork({ title: s.title, subtitle: `RANK #${s.rank} • ${s.cat}`, tag: 'TOP 10 SKILL', c1: s.c1, c2: s.c2, accent: s.accent, motif: s.motif }),
+        isInternalLink: true
+      };
+    }
+
+    /* =========================================================================
+       CAROUSEL ARROW CONTROLS
+       ========================================================================= */
+    function initCarousels() {
+      $$('.carousel-shell').forEach(shell => {
+        const track = $('.row-track', shell);
+        const prevBtn = $('.carousel-arrow.prev', shell);
+        const nextBtn = $('.carousel-arrow.next', shell);
+        if (!track || !prevBtn || !nextBtn) return;
+
+        const updateArrows = () => {
+          const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth - 2);
+          prevBtn.classList.toggle('is-disabled', track.scrollLeft <= 4);
+          nextBtn.classList.toggle('is-disabled', track.scrollLeft >= maxScroll);
+        };
+
+        const step = () => Math.max(260, track.clientWidth * 0.78);
+        prevBtn.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+        nextBtn.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+
+        track.addEventListener('scroll', updateArrows, { passive: true });
+        window.addEventListener('resize', updateArrows);
+        requestAnimationFrame(updateArrows);
+      });
+    }
+
+    /* =========================================================================
+       DETAIL MODAL (WITH FOCUS MANAGEMENT & ESC SUPPORT)
+       ========================================================================= */
+    function openDetailModal(item, triggerEl = null) {
+      if (!item) return;
+      lastFocusedEl = triggerEl || document.activeElement;
+
+      const externalBtn = item.linkUrl
+        ? item.isInternalLink
+          ? `<a class="btn btn-white" href="${escapeHtml(item.linkUrl)}" id="modalInternalLink">${escapeHtml(item.linkLabel || 'Explore')}</a>`
+          : `<a class="btn btn-white" href="${escapeHtml(item.linkUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.linkLabel || 'Open Link')} &#8599;</a>`
+        : `<span class="meta-pill" style="padding: 9px 14px; font-size: 0.78rem;">Add Live/GitHub URL in index.html</span>`;
+
+      const screenshotsMarkup = (item.screenshots && item.screenshots.length) ? `
+        <div>
+          <h3 class="modal-subheading">Screenshots &amp; Previews</h3>
+          <div class="screenshots-grid">
+            ${item.screenshots.map(sc => `
+              <figure class="screenshot-slot">
+                <img src="${sc.src}" alt="${escapeHtml(sc.caption)}" loading="lazy" />
+                <figcaption class="screenshot-caption">${escapeHtml(sc.caption)}</figcaption>
+              </figure>
+            `).join('')}
+          </div>
+        </div>` : '';
+
+      $('#modalBodyMount').innerHTML = `
+        <div class="modal-hero">
+          <img src="${item.image}" alt="${escapeHtml(item.title)}" />
+          <div class="modal-hero-content">
+            <h2 id="modalTitle" class="modal-title">${escapeHtml(item.title)}</h2>
+            <div class="modal-hero-actions">
+              ${externalBtn}
+              <a class="btn btn-grey" href="mailto:${CONTACT.email}?subject=Inquiry%20about%20${encodeURIComponent(item.title)}">Ask About This</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <div class="modal-grid">
+            <div>
+              <div class="modal-meta">
+                ${item.match ? `<span class="meta-match">${escapeHtml(item.match)}</span>` : ''}
+                ${item.timeline ? `<span style="color:#d4d4d4;">${escapeHtml(item.timeline)}</span>` : ''}
+                ${item.category ? `<span class="meta-pill">${escapeHtml(item.category)}</span>` : ''}
+              </div>
+              <p class="modal-desc">${escapeHtml(item.description)}</p>
+              ${item.highlights && item.highlights.length ? `
+                <h3 class="modal-subheading">Highlights &amp; Results</h3>
+                <ul class="modal-list">
+                  ${item.highlights.map(h => `<li>${escapeHtml(h)}</li>`).join('')}
+                </ul>` : ''}
+            </div>
+
+            <aside>
+              ${item.role ? `
+                <div class="modal-side-item">
+                  <span class="modal-side-label">Role:</span>
+                  <span style="color:#fff;">${escapeHtml(item.role)}</span>
+                </div>` : ''}
+              <div class="modal-side-item">
+                <span class="modal-side-label">Tech / Tools:</span>
+                <div class="chip-wrap">
+                  ${(item.tools || []).map(t => `<span class="tech-chip">${escapeHtml(t)}</span>`).join('')}
+                </div>
+              </div>
+              <div class="modal-side-item" style="margin-top: 18px; padding: 12px; border-radius: 6px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+                <div style="font-size: 0.78rem; color: var(--text-secondary);">Want to discuss a similar build? Reach Sathikumar at <strong style="color:#fff;">${CONTACT.email}</strong> or <strong style="color:#fff;">${CONTACT.phone}</strong>.</div>
+              </div>
+            </aside>
+          </div>
+          ${screenshotsMarkup}
+        </div>
+      `;
+
+      const internalLink = $('#modalInternalLink');
+      if (internalLink) internalLink.addEventListener('click', () => closeDetailModal());
+
+      const modal = $('#detailModal');
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('no-scroll');
+      setTimeout(() => $('#modalCloseBtn').focus({ preventScroll: true }), 120);
+    }
+
+    function closeDetailModal() {
+      const modal = $('#detailModal');
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('no-scroll');
+      if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+        lastFocusedEl.focus({ preventScroll: true });
+      }
+    }
+
+    /* =========================================================================
+       INTERACTIVE SHOWREEL MODAL
+       ========================================================================= */
+    function renderReelChapter(idx) {
+      const chapters = PORTFOLIO_DATA.reelChapters;
+      reelIndex = (idx + chapters.length) % chapters.length;
+      const ch = chapters[reelIndex];
+
+      $('#reelChapterTag').textContent = ch.tag;
+      $('#reelHeading').textContent = ch.title;
+      $('#reelText').textContent = ch.text;
+      $('#reelBg').style.backgroundImage = `url("${ch.bg}")`;
+
+      const action = $('#reelAction');
+      action.textContent = ch.ctaLabel;
+      action.href = ch.ctaHref;
+      if (ch.external) {
+        action.target = '_blank';
+        action.rel = 'noopener noreferrer';
+      } else {
+        action.removeAttribute('target');
+        action.removeAttribute('rel');
+      }
+
+      // Replay subtle entrance animation
+      const overlay = $('#reelOverlay');
+      overlay.style.animation = 'none';
+      void overlay.offsetWidth;
+      overlay.style.animation = '';
+
+      reelElapsed = 0;
+      $('#reelProgressBar').style.width = '0%';
+    }
+
+    function startReelLoop() {
+      stopReelLoop();
+      reelTimer = setInterval(() => {
+        if (reelPaused) return;
+        reelElapsed += 100;
+        const pct = Math.min(100, (reelElapsed / REEL_DURATION_MS) * 100);
+        $('#reelProgressBar').style.width = `${pct}%`;
+        if (reelElapsed >= REEL_DURATION_MS) {
+          renderReelChapter(reelIndex + 1);
+        }
+      }, 100);
+    }
+
+    function stopReelLoop() {
+      if (reelTimer) {
+        clearInterval(reelTimer);
+        reelTimer = null;
+      }
+    }
+
+    function openShowreel(triggerEl = null) {
+      lastFocusedEl = triggerEl || document.activeElement;
+      reelPaused = false;
+      $('#reelPlayPauseBtn').textContent = 'Pause';
+      renderReelChapter(0);
+      const modal = $('#reelModal');
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('no-scroll');
+      startReelLoop();
+      setTimeout(() => $('#reelCloseBtn').focus({ preventScroll: true }), 120);
+    }
+
+    function closeShowreel() {
+      stopReelLoop();
+      const modal = $('#reelModal');
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('no-scroll');
+      if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+        lastFocusedEl.focus({ preventScroll: true });
+      }
+    }
+
+    /* =========================================================================
+       SUBTLE CINEMATIC HERO NEURAL PARTICLES (CANVAS)
+       ========================================================================= */
+    function initHeroCanvas() {
+      const canvas = $('#heroCanvas');
+      if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const nodes = [];
+      const COUNT = 28;
+
+      const resize = () => {
+        w = canvas.width = canvas.offsetWidth;
+        h = canvas.height = canvas.offsetHeight;
+      };
+      resize();
+      window.addEventListener('resize', resize);
+
+      for (let i = 0; i < COUNT; i++) {
+        nodes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.32,
+          vy: (Math.random() - 0.5) * 0.32,
+          r: Math.random() * 2 + 1.2
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          a.x += a.vx;
+          a.y += a.vy;
+          if (a.x < 0 || a.x > w) a.vx *= -1;
+          if (a.y < 0 || a.y > h) a.vy *= -1;
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < 145) {
+              ctx.strokeStyle = `rgba(229, 9, 20, ${(1 - dist / 145) * 0.24})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    /* =========================================================================
+       INIT & EVENT WIRING
+       ========================================================================= */
+    function init() {
+      $('#year').textContent = new Date().getFullYear();
+      $('#heroBackdrop').src = PORTFOLIO_DATA.heroBackdrop;
+
+      renderProfiles();
+      renderAllRows();
+      initCarousels();
+      initHeroCanvas();
+
+      // Default profile behind gate
+      document.body.classList.add('no-scroll');
+      selectProfile('recruiter', false);
+
+      // Navbar scroll state
+      const navbar = $('#navbar');
+      const onScroll = () => navbar.classList.toggle('is-scrolled', window.scrollY > 38);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // Active nav link highlight via IntersectionObserver
+      const navLinks = $$('#navLinks a');
+      const sectionIds = ['home', 'projects', 'skills', 'experience', 'contact'];
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            navLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === `#${entry.target.id}`));
+          }
+        });
+      }, { rootMargin: '-40% 0px -50% 0px' });
+      sectionIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      });
+
+      // Mobile drawer toggle
+      const mobileBtn = $('#mobileMenuBtn');
+      const mobileDrawer = $('#mobileDrawer');
+      mobileBtn.addEventListener('click', () => {
+        const open = mobileDrawer.classList.toggle('is-open');
+        mobileBtn.setAttribute('aria-expanded', String(open));
+      });
+      mobileDrawer.addEventListener('click', e => {
+        if (e.target.tagName === 'A') {
+          mobileDrawer.classList.remove('is-open');
+          mobileBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // Switch profile buttons
+      $('#switchProfileBtn').addEventListener('click', openProfileGate);
+      $('#footerSwitchBtn').addEventListener('click', openProfileGate);
+
+      // Hero buttons
+      $('#playShowreelBtn').addEventListener('click', e => openShowreel(e.currentTarget));
+      $('#heroMoreInfoBtn').addEventListener('click', e => openDetailModal(findItemById('bts-story'), e.currentTarget));
+
+      // Footer Certifications shortcut
+      $('#footerCertsBtn').addEventListener('click', e => openDetailModal(findItemById('bts-certs'), e.currentTarget));
+
+      // Instagram placeholder guard
+      $('#instagramLink').addEventListener('click', e => {
+        if (CONTACT.instagramIsPlaceholder) {
+          e.preventDefault();
+          showToast('Placeholder link — set CONTACT.instagramUrl inside index.html.');
+        } else {
+          e.currentTarget.href = CONTACT.instagramUrl;
+          e.currentTarget.target = '_blank';
+          e.currentTarget.rel = 'noopener noreferrer';
+        }
+      });
+
+      // Copy Email button
+      $('#copyEmailBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(CONTACT.email);
+          showToast(`Copied: ${CONTACT.email}`);
+        } catch {
+          showToast(`Email: ${CONTACT.email}`);
+        }
+      });
+
+      // Delegated clicks & keyboard Enter/Space on all catalog cards
+      const handleCardOpen = (target, el) => {
+        const id = el.dataset.itemId;
+        const skillRank = el.dataset.skillRank;
+        if (id) openDetailModal(findItemById(id), target);
+        else if (skillRank) openDetailModal(findSkillAsItem(skillRank), target);
+      };
+
+      document.addEventListener('click', e => {
+        const card = e.target.closest('[data-item-id], [data-skill-rank]');
+        if (card) handleCardOpen(card, card);
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if ($('#detailModal').classList.contains('is-open')) closeDetailModal();
+          if ($('#reelModal').classList.contains('is-open')) closeShowreel();
+        }
+        if (e.key === 'Enter' || e.key === ' ') {
+          const card = e.target.closest && e.target.closest('[data-item-id], [data-skill-rank]');
+          if (card && e.target === card) {
+            e.preventDefault();
+            handleCardOpen(card, card);
+          }
+        }
+      });
+
+      // Modal close listeners
+      $('#modalCloseBtn').addEventListener('click', closeDetailModal);
+      $('#detailModal').addEventListener('click', e => {
+        if (e.target === e.currentTarget) closeDetailModal();
+      });
+
+      // Showreel controls
+      $('#reelCloseBtn').addEventListener('click', closeShowreel);
+      $('#reelModal').addEventListener('click', e => {
+        if (e.target === e.currentTarget) closeShowreel();
+      });
+      $('#reelPrevBtn').addEventListener('click', () => renderReelChapter(reelIndex - 1));
+      $('#reelNextBtn').addEventListener('click', () => renderReelChapter(reelIndex + 1));
+      $('#reelPlayPauseBtn').addEventListener('click', () => {
+        reelPaused = !reelPaused;
+        $('#reelPlayPauseBtn').textContent = reelPaused ? 'Play' : 'Pause';
+      });
+      $('#reelAction').addEventListener('click', e => {
+        if (!e.currentTarget.target) closeShowreel();
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
